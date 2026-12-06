@@ -57,6 +57,7 @@ export function makeServer(db: DatabaseSync, clientPath = resolve('dist/client')
     next();
   });
   app.get('/nalog', (_req, res) => { res.redirect('/prijava'); });
+  app.get('/registracija', (_req, res) => { res.redirect('/prijava?mode=registracija'); });
   api.get(['/nalog', '/profil'], (req, res) => {
     res.json({ korisnicko_ime: auth.current(req)?.korisnicko_ime ?? null });
   });
@@ -169,7 +170,7 @@ export function makeServer(db: DatabaseSync, clientPath = resolve('dist/client')
   api.use(() => fail(404, 'Putanja nije pronađena.'));
   app.use('/api', api);
   app.use(express.static(clientPath, { index: false, redirect: false }));
-  app.get(['/', '/novi-plan', '/moj-plan', '/dokumenti', '/prijava', '/registracija'], (_req, res) => {
+  app.get(['/', '/dashboard', '/novi-plan', '/moj-plan', '/dokumenti', '/prijava'], (_req, res) => {
     res.sendFile(resolve(clientPath, 'index.html'));
   });
   app.use(() => fail(404, 'Stranica nije pronađena.'));

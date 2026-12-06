@@ -1,32 +1,29 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-test('glavne stranice i nalog', async ({ page }) => {
+test('od interaktivnog primera do dashboarda i radnih stranica', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await page.getByRole('link', { name: 'Prijava' }).first().click();
+  await expect(page.getByRole('heading', { name: /Treniraj za trku/ })).toBeVisible();
+  await page.getByRole('button', { name: '21,1 km' }).click();
+  await expect(page.getByRole('heading', { name: 'Polumaraton' })).toBeVisible();
+  await page.getByRole('link', { name: /Počni sa planom/ }).click();
   await expect(page).toHaveURL(/\/prijava$/);
-  await page.getByRole('link', { name: 'Registracija' }).click();
-  await expect(page.getByRole('button', { name: 'Kreiraj nalog' })).toBeVisible();
-  await page.getByRole('button', { name: 'Prikaži lozinku' }).click();
-  await expect(page.getByLabel('Lozinka')).toHaveAttribute('type', 'text');
+  await page.getByRole('button', { name: 'Registracija' }).click();
+  await page.getByLabel('Korisničko ime').fill('trka' + Date.now());
+  await page.getByLabel('Lozinka').fill('lozinka-za-proveru');
+  await page.getByRole('button', { name: /Kreiraj nalog/ }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page.getByRole('heading', { name: 'Spreman za prvi plan?' })).toBeVisible();
   for (const path of ['/novi-plan', '/moj-plan', '/dokumenti']) {
     await page.goto(path);
-    await expect(page.getByRole('main')).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   }
 });
 
-test('početna strana nema ozbiljne pristupačne greške', async ({ page }) => {
-  await page.goto('/');
-  const city = page.getByLabel('Grad prognoze');
-  await city.selectOption({ index: 1 });
-  const selected = await city.inputValue();
-  await page.reload();
-  await expect(page.getByLabel('Grad prognoze')).toHaveValue(selected);
-  const results = await new AxeBuilder({ page }).analyze();
-  expect(results.violations.filter(item => ['critical', 'serious'].includes(item.impact ?? ''))).toEqual([]);
-  await page.goto('/prijava');
-  const authResults = await new AxeBuilder({ page }).analyze();
-  expect(authResults.violations.filter(item => ['critical', 'serious'].includes(item.impact ?? ''))).toEqual([]);
+test('javni tok nema ozbiljne pristupačne greške', async ({ page }) => {
+  for (const path of ['/', '/prijava']) {
+    await page.goto(path);
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(results.violations.filter(item => ['critical', 'serious'].includes(item.impact ?? ''))).toEqual([]);
+  }
 });

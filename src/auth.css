@@ -13,8 +13,8 @@
 .auth-form .form { gap: 22px; }
 .auth-form .form .button { width: 100%; justify-content: space-between; margin-top: 4px; }
 .auth-switch { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); margin-top: 8px; }
-.auth-switch a { padding: 14px 8px; text-align: center; text-decoration: none; color: var(--muted); font-weight: 700; border-bottom: 3px solid transparent; }
-.auth-switch [aria-current] { color: var(--yellow); border-color: var(--yellow); }
+.auth-switch button { padding: 14px 8px; text-align: center; color: var(--muted); font-weight: 700; border: 0; border-bottom: 3px solid transparent; background: transparent; cursor: pointer; }
+.auth-switch [aria-pressed=true] { color: var(--yellow); border-color: var(--yellow); }
 .auth-form .password-field { display: block; }
 .auth-form .password-field input { padding-right: 54px; }
 .auth-form .password-field button { top: 3px; }

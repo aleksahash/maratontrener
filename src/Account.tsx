@@ -5,7 +5,8 @@ import { api, message } from './api.js';
 
 type Mode = 'prijava' | 'registracija';
 
-export function Account({ mode, name, failure }: { mode: Mode; name: string | null; failure: string }) {
+export function Account({ initialMode, name, failure }: { initialMode: Mode; name: string | null; failure: string }) {
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -18,7 +19,7 @@ export function Account({ mode, name, failure }: { mode: Mode; name: string | nu
       await api('/api/profil', 'POST', {
         ...Object.fromEntries(new FormData(event.currentTarget)), radnja: mode,
       });
-      location.assign('/moj-plan');
+      location.assign('/dashboard');
     } catch (failure) {
       setError(message(failure));
       setPending(false);
@@ -51,14 +52,14 @@ export function Account({ mode, name, failure }: { mode: Mode; name: string | nu
         <h2 id="auth-title">Već si prijavljen</h2>
         <p className="muted">Nalog: <strong>{name}</strong></p>
         {(error || failure) && <p className="errors" role="alert">{error || failure}</p>}
-        <a className="button" href="/moj-plan">Otvori moj plan <ArrowRight size={18} /></a>
+        <a className="button" href="/dashboard">Otvori dashboard <ArrowRight size={18} /></a>
         <button className="button secondary" disabled={pending} onClick={() => void logout()}><LogOut size={18} /> Odjavi se</button>
       </div> : <div className="auth-form">
         <h2 id="auth-title">{mode === 'prijava' ? 'Dobro došao nazad' : 'Kreni sa treningom'}</h2>
         <p className="muted">{mode === 'prijava' ? 'Prijavi se i nastavi svoj plan.' : 'Napravi nalog i sačuvaj svoj prvi plan.'}</p>
-        <div className="auth-switch" aria-label="Nalog">
-          <a href="/prijava" aria-current={mode === 'prijava' ? 'page' : undefined}>Prijava</a>
-          <a href="/registracija" aria-current={mode === 'registracija' ? 'page' : undefined}>Registracija</a>
+        <div className="auth-switch" role="group" aria-label="Izaberi radnju">
+          <button type="button" aria-pressed={mode === 'prijava'} onClick={() => { setMode('prijava'); setError(''); }}>Prijava</button>
+          <button type="button" aria-pressed={mode === 'registracija'} onClick={() => { setMode('registracija'); setError(''); }}>Registracija</button>
         </div>
         {(error || failure) && <p className="errors" role="alert">{error || failure}</p>}
         <form className="form" onSubmit={event => void submit(event)}>

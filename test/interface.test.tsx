@@ -8,10 +8,11 @@ import { storedDocument } from '../src/Documents.js';
 
 afterEach(cleanup);
 
-test('prijava i registracija imaju odvojene stranice i vidljivu lozinku na zahtev', async () => {
-  render(<Account mode="registracija" name={null} failure="" />);
+test('prijava i registracija dele isti obrazac i otkrivaju lozinku na zahtev', async () => {
+  render(<Account initialMode="prijava" name={null} failure="" />);
+  await userEvent.click(screen.getByRole('button', { name: 'Registracija' }));
   expect(screen.getByRole('heading', { name: 'Kreni sa treningom' })).toBeTruthy();
-  expect(screen.getByRole('link', { name: 'Prijava' }).getAttribute('href')).toBe('/prijava');
+  expect(screen.getByRole('button', { name: 'Registracija' }).getAttribute('aria-pressed')).toBe('true');
   const password = screen.getByLabelText('Lozinka');
   expect(password.getAttribute('type')).toBe('password');
   await userEvent.click(screen.getByRole('button', { name: 'Prikaži lozinku' }));
