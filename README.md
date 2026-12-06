@@ -24,11 +24,11 @@ Express poslužuje izgrađeni interfejs i API na istoj adresi. Podrazumevana baz
 
 ## Korišćenje
 
-1. Otvori **Prijava** ili **Registracija** i pristupi svom nalogu.
+1. Na naslovnoj strani izaberi **Počni sa planom**, pa u jednom obrascu izaberi prijavu ili registraciju. Posle toga otvara se dashboard.
 2. U delu **Novi plan** odaberi trku, trenutni nivo, tempo, početnu kilometražu i dane treninga. Planer uzima u obzir dužinu priprema i smanjuje obim pred trku.
 3. U delu **Moj plan** otvori nedelju i unesi rezultat. Možeš izmeniti ili obrisati zapis, zameniti lagani trening čučnjevima, uneti dodatnu današnju aktivnost, preimenovati ili obrisati plan. Svaka upisana aktivnost donosi 10 XP.
-4. Na početnoj strani vidi sledeći trening i izaberi grad za današnju prognozu. Izbor grada ostaje sačuvan u pregledaču. Prognoza za dan trke odnosi se na Beograd i zavisi od dostupnih podataka servisa Open-Meteo.
-5. U delu **Dokumenti** otvori lokalni Markdown, DOCX ili PDF. Dokument se obrađuje u pregledaču.
+4. Na dashboardu vidi današnji i sledeći trening, napredak i prognozu. Izbor grada ostaje sačuvan u pregledaču. Prognoza za dan trke odnosi se na Beograd i zavisi od dostupnih podataka servisa Open-Meteo.
+5. U delu **Dokumenti** otvori lokalni Markdown, DOCX ili PDF. Dokument se obrađuje u pregledaču. Tekst možeš da kopiraš, a poslednji dokument sačuvaš na uređaju.
 
 ## Provere
 

@@ -10,3 +10,6 @@
 .document-markdown > * + * { margin-top: .8em; }
 .document-markdown th, .document-markdown td { border: 1px solid var(--line); padding: .35em .65em; }
 .document-markdown table { border-collapse: collapse; }
+.document-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 1px solid var(--line); color: var(--muted); }
+.copy-control { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.copy-control .button { min-height: 39px; }

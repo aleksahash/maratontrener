@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { Check, Copy } from 'lucide-react';
 import type { PDFDocumentProxy, PDFDocumentLoadingTask, RenderTask } from 'pdfjs-dist';
 import './documents.css';
 
@@ -22,6 +23,17 @@ export async function storedDocument(change?: LocalDocument | null): Promise<Loc
       tx.onabort = () => { db.close(); reject(tx.error); };
     };
   });
+}
+
+function CopyText({ text }: { text: string }) {
+  const [status, setStatus] = useState('');
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setStatus('Kopirano');
+    } catch { setStatus('Kopiranje nije dostupno u ovom pregledaču.'); }
+  }
+  return <div className="copy-control"><button type="button" className="button secondary" disabled={!text} onClick={() => void copy()}>{status === 'Kopirano' ? <Check size={17} /> : <Copy size={17} />} Kopiraj tekst</button><span role="status">{status}</span></div>;
 }
 
 function PdfPage({ pdf }: { pdf: PDFDocumentProxy }) {
@@ -56,6 +68,7 @@ function PdfPage({ pdf }: { pdf: PDFDocumentProxy }) {
       <span aria-live="polite">Strana {pageNumber} od {pdf.numPages}</span>
       <button className="button secondary" disabled={pageNumber === pdf.numPages} onClick={() => setPageNumber(n => n + 1)}>Sledeća</button>
     </div>
+    {pageText && <CopyText text={pageText} />}
     {error && <p role="alert">Ova PDF stranica ne može da se prikaže.</p>}
     <canvas ref={canvas} hidden={error} role="img" aria-label={pageText || `PDF stranica ${pageNumber}`} />
   </>;
@@ -144,6 +157,7 @@ export default function Documents() {
     {(reading || (current && !preview && !error)) && <p role="status">Učitavanje dokumenta…</p>}
     {preview && current && <article aria-label="Pregled dokumenta">
       <h2>{current.name}</h2>
+      {preview.kind !== 'pdf' && <div className="document-meta"><span>{preview.text.match(/[\p{L}\p{N}]+/gu)?.length ?? 0} reči</span><CopyText text={preview.text} /></div>}
       {preview.kind === 'pdf' ? <PdfPage pdf={preview.pdf} />
         : preview.kind === 'md' ? <div className="document-markdown"><Markdown remarkPlugins={[remarkGfm]} components={{
           img: ({ alt }) => <span>{alt}</span>,
