@@ -4,7 +4,6 @@
 .auth-story h1 { max-width: 12ch; margin: 12px 0 22px; font-size: clamp(3rem, 5vw, 5.5rem); line-height: 1; }
 .auth-story h1 span { color: var(--yellow); }
 .auth-story p { max-width: 42ch; color: var(--text); }
-.auth-overline { font-size: .78rem; font-weight: 800; letter-spacing: .17em; }
 .auth-distances { display: flex; gap: 16px; flex-wrap: wrap; font-size: .85rem; font-weight: 700; color: var(--yellow); }
 .auth-distances span { color: var(--text); }
 .auth-main { display: grid; place-items: center; padding: clamp(28px, 5vw, 72px); }
@@ -22,4 +21,4 @@
 .auth-form input { min-height: 52px; }
 .auth-form .small { margin-top: -8px; }
 @media (max-width: 800px) { .auth-page { grid-template-columns: 1fr; } .auth-story { min-height: 300px; padding: 30px; background-position: center 38%; } .auth-story h1 { max-width: 18ch; font-size: clamp(2.5rem, 7vw, 4rem); } .auth-story .auth-distances { display: none; } .auth-main { padding: 48px 24px; } }
-@media (max-width: 550px) { .auth-story { min-height: 260px; } .auth-story h1 { font-size: 2.5rem; } .auth-story p:not(.auth-overline) { display: none; } .auth-main { padding: 34px 22px 48px; } }
+@media (max-width: 550px) { .auth-story { display: none; } .auth-main { padding: 38px 22px 48px; } .auth-page { min-height: 0; } }

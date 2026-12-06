@@ -41,7 +41,6 @@ export function Account({ mode, name, failure }: { mode: Mode; name: string | nu
     <section className="auth-story" aria-label="O aplikaciji">
       <a href="/" className="auth-back">← Nazad na početnu</a>
       <div>
-        <p className="auth-overline">MARATON TRENER</p>
         <h1>Svaki cilj počinje <span>prvim korakom.</span></h1>
         <p>Sačuvaj svoj plan, prati treninge i nastavi tačno tamo gde si stao.</p>
       </div>

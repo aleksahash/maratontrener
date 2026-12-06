@@ -7,7 +7,7 @@ import './documents.css';
 type LocalDocument = { name: string; bytes: ArrayBuffer };
 type Preview = { kind: 'md' | 'docx'; text: string } | { kind: 'pdf'; pdf: PDFDocumentProxy };
 
-async function storedDocument(change?: LocalDocument | null): Promise<LocalDocument | undefined> {
+export async function storedDocument(change?: LocalDocument | null): Promise<LocalDocument | undefined> {
   return new Promise((resolve, reject) => {
     const opening = indexedDB.open('maraton-trener-dokumenti', 1);
     opening.onupgradeneeded = () => opening.result.createObjectStore('dokumenti');
