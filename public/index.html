@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="sr-Latn">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Početna · Maraton trener</title><link rel="stylesheet" href="/style.css"><script type="module" src="/app.js"></script></head>
+<body data-page="home">
+<header><div class="shell top"><a href="/" class="brand"><span aria-hidden="true" class="brand-mark">M</span> MARATON <strong>TRENER</strong></a><nav aria-label="Glavna navigacija"><a href="/" aria-current="page">Početna</a><a href="/novi-plan">Novi plan</a><a href="/moj-plan">Moj plan</a><button type="button" id="account-link" aria-haspopup="dialog">Nalog</button></nav></div></header>
+<main class="shell">
+<section class="hero">
+  <div class="hero-copy">
+    <h1>Plan treninga za tvoju sledeću trku</h1>
+    <p>Od 5 km do maratona. Izaberi distancu i dane kada možeš da treniraš.</p>
+    <a class="button" id="hero-action" href="/novi-plan">Napravi plan treninga</a>
+  </div>
+  <img class="hero-photo" src="/runner.webp" width="1440" height="960" alt="">
+</section>
+<section class="overview" aria-label="Pregled treninga i prognoze">
+  <article class="training-panel"><h2>Današnji trening</h2><div id="today-training" aria-live="polite">Provera plana…</div></article>
+  <article class="weather-panel"><div class="split weather-header"><h2>Vreme za trčanje</h2><label class="visually-hidden" for="weather-city">Grad prognoze</label><select id="weather-city"></select></div>
+    <div class="forecast" id="forecast" aria-live="polite">Učitavanje prognoze…</div>
+    <a class="small muted" href="https://open-meteo.com">Podaci · Open-Meteo</a>
+  </article>
+</section>
+</main>
+<footer class="shell"><span>MARATON TRENER</span><span>5 km · 10 km · 21,1 km · 42,195 km</span></footer>
+<!-- account-dialog -->
+</body></html>
