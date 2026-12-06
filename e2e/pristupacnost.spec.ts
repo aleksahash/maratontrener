@@ -10,10 +10,10 @@ for (const width of [375, 1280]) {
       radnja: 'registracija', korisnicko_ime: 'axe-' + randomUUID().slice(0, 18), lozinka: randomUUID(),
     } });
     expect(registered.ok()).toBe(true);
-    for (const [path, title] of [['/', 'Plan treninga'], ['/novi-plan', 'Novi plan'], ['/moj-plan', 'Moj plan'], ['/dokumenti', 'Dokumenti']]) {
+    for (const [path, title] of [['/', 'Početna'], ['/dashboard', 'Pregled'], ['/novi-plan', 'Novi plan'], ['/moj-plan', 'Moj plan'], ['/dokumenti', 'Dokumenti'], ['/tempo', 'Kalkulator tempa']]) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      await expect(page).toHaveTitle(new RegExp(path === '/' ? 'Početna' : title));
+      await expect(page).toHaveTitle(new RegExp(title));
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       const report = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
       expect(report.violations).toEqual([]);

@@ -170,7 +170,7 @@ export function makeServer(db: DatabaseSync, clientPath = resolve('dist/client')
   api.use(() => fail(404, 'Putanja nije pronađena.'));
   app.use('/api', api);
   app.use(express.static(clientPath, { index: false, redirect: false }));
-  app.get(['/', '/dashboard', '/novi-plan', '/moj-plan', '/dokumenti', '/prijava'], (_req, res) => {
+  app.get(['/', '/dashboard', '/pregled', '/tempo', '/novi-plan', '/moj-plan', '/dokumenti', '/prijava'], (_req, res) => {
     res.sendFile(resolve(clientPath, 'index.html'));
   });
   app.use(() => fail(404, 'Stranica nije pronađena.'));

@@ -1,60 +1,93 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Activity, UserRound } from 'lucide-react';
+import { Footprints, UserRound } from 'lucide-react';
 import { Account } from './Account.js';
-import { Home } from './Home.js';
+import { Dashboard } from './Dashboard.js';
 import { Landing } from './Landing.js';
 import { MyPlan } from './MyPlan.js';
 import { NewPlan } from './NewPlan.js';
+import { Pace } from './Pace.js';
 import { api, message } from './api.js';
 import './style.css';
-import './auth.css';
 
 const Documents = lazy(() => import('./Documents.js'));
-const pages = [
-  ['/dashboard', 'Pregled'], ['/novi-plan', 'Novi plan'], ['/moj-plan', 'Moj plan'], ['/dokumenti', 'Dokumenti'],
+const privatePages = [
+  ['/dashboard', 'Pregled'], ['/moj-plan', 'Moj plan'], ['/novi-plan', 'Novi plan'], ['/dokumenti', 'Dokumenti'],
+] as const;
+const publicPages = [
+  ['/', 'Početna'], ['/tempo', 'Kalkulator tempa'], ['/prijava', 'Prijava'],
 ] as const;
 
-function openAccount() { location.assign('/prijava'); }
+function loginLink(destination: string) {
+  return '/prijava?' + new URLSearchParams({ povratak: destination });
+}
+
+function accountDestination(search: URLSearchParams) {
+  try {
+    const target = new URL(search.get('povratak') ?? '/dashboard', location.origin);
+    if (target.origin === location.origin && privatePages.some(([path]) => path === target.pathname)) {
+      return target.pathname + target.search;
+    }
+  } catch { /* Use the default destination when a link is malformed. */ }
+  return '/dashboard';
+}
 
 function App() {
-  const path = location.pathname;
-  const page = pages.find(([href]) => href === path);
-  const [name, setName] = useState<string | null>(null);
-  const [failure, setFailure] = useState('');
-  useEffect(() => {
-    document.title = (page?.[1] ?? (path === '/' ? 'Početna' : path === '/prijava' ? 'Prijava' : 'Stranica nije pronađena')) + ' · Maraton trener';
-    const url = new URL(location.href);
-    if (url.searchParams.get('panel') === 'profil') { location.replace('/prijava'); return; }
-    void api<{ korisnicko_ime: string | null }>('/api/profil')
-      .then(profile => {
-        setName(profile.korisnicko_ime);
-        if (!profile.korisnicko_ime && path !== '/' && path !== '/prijava') location.replace('/prijava');
-      }).catch(error => setFailure(message(error)));
-  }, [page]);
+  const path = location.pathname === '/pregled' ? '/dashboard' : location.pathname;
+  const search = new URLSearchParams(location.search);
+  const privatePage = privatePages.find(([href]) => href === path);
+  const page = privatePage ?? publicPages.find(([href]) => href === path);
   const authPage = path === '/prijava';
-  const publicPage = path === '/' || authPage;
+  const [name, setName] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [failure, setFailure] = useState('');
+
+  useEffect(() => {
+    document.title = `${page?.[1] ?? 'Stranica nije pronađena'} · Maraton trener`;
+    if (new URLSearchParams(location.search).get('panel') === 'profil') {
+      location.replace('/prijava');
+      return;
+    }
+    void api<{ korisnicko_ime: string | null }>('/api/profil').then(profile => {
+      if (!profile.korisnicko_ime && privatePage) {
+        location.replace(loginLink(path + location.search));
+        return;
+      }
+      setName(profile.korisnicko_ime);
+      setLoading(false);
+    }).catch(error => {
+      setFailure(message(error));
+      setLoading(false);
+    });
+  }, [page, path, privatePage]);
+
+  const openAccount = () => location.assign(loginLink(path + location.search));
+  const navigation = privatePage ? [...privatePages, publicPages[1]] : [publicPages[0], publicPages[1]];
+  const accountHref = privatePage ? loginLink(path + location.search) : name ? '/dashboard' : '/prijava';
+
   return <>
     <a className="skip" href="#sadrzaj">Pređi na sadržaj</a>
-    <header className={publicPage ? 'public-header' : 'app-header'}><div className="shell top">
-      <a href="/" className="brand" aria-label="Maraton trener, početna"><span className="brand-mark"><Activity size={24} aria-hidden="true" /></span> MARATON <strong>TRENER</strong></a>
-      <nav aria-label="Glavna navigacija">{publicPage ? <>
-        <a href="/#pregled">Kako radi</a><a href={name ? '/dashboard' : '/prijava'}>{name ? 'Dashboard' : 'Prijava'}</a>
-      </> : pages.map(([href, label]) =>
-        <a key={href} href={href} aria-current={href === path ? 'page' : undefined}>{label}</a>)}
-        {!publicPage && <a id="account-link" href="/prijava"><UserRound size={17} aria-hidden="true" />{name || 'Nalog'}</a>}
+    <header className="site-header"><div className="shell top">
+      <a href="/" className="brand" aria-label="Maraton trener, početna"><span className="brand-mark"><Footprints size={29} aria-hidden="true" /></span><span>Maraton <strong>trener</strong></span></a>
+      <nav aria-label="Glavna navigacija">
+        {navigation.map(([href, label]) => <a key={href} href={href} aria-current={href === path ? 'page' : undefined}>{label}</a>)}
+        <a id="account-link" href={accountHref} aria-current={authPage && !name ? 'page' : undefined}>
+          <UserRound size={17} aria-hidden="true" />{privatePage ? name || 'Nalog' : name ? 'Pregled' : 'Prijava'}
+        </a>
       </nav>
     </div></header>
     <main id="sadrzaj" className="shell" tabIndex={-1}>
+      {privatePage && !name && <p role="status">{loading ? 'Provera naloga…' : failure}</p>}
       {path === '/' && <Landing signedIn={Boolean(name)} />}
-      {path === '/dashboard' && <Home name={name} openAccount={openAccount} />}
-      {path === '/novi-plan' && <NewPlan openAccount={openAccount} />}
-      {path === '/moj-plan' && <MyPlan openAccount={openAccount} />}
-      {path === '/dokumenti' && <Suspense fallback={<p role="status">Učitavanje pregleda…</p>}><Documents /></Suspense>}
-      {authPage && <Account initialMode={new URLSearchParams(location.search).get('mode') === 'registracija' ? 'registracija' : 'prijava'} name={name} failure={failure} />}
-      {!page && !publicPage && <><h1>Stranica nije pronađena</h1><a href="/">Povratak na početnu</a></>}
+      {path === '/tempo' && <Pace />}
+      {path === '/dashboard' && name && <Dashboard name={name} />}
+      {path === '/novi-plan' && name && <NewPlan openAccount={openAccount} />}
+      {path === '/moj-plan' && name && <MyPlan openAccount={openAccount} />}
+      {path === '/dokumenti' && name && <Suspense fallback={<p role="status">Učitavanje pregleda…</p>}><Documents /></Suspense>}
+      {authPage && <Account loading={loading} initialMode={search.get('mode') === 'registracija' ? 'registracija' : 'prijava'} name={name} failure={failure} returnTo={accountDestination(search)} />}
+      {!page && <><h1>Stranica nije pronađena</h1><a href="/">Povratak na početnu</a></>}
     </main>
-    <footer className="shell"><span>Maraton trener</span><span>5 km · 10 km · 21,1 km · 42,195 km</span></footer>
+    <footer className="site-footer shell"><span>Maraton trener</span><span>5 km · 10 km · 21,1 km · 42,195 km</span></footer>
   </>;
 }
 

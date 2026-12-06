@@ -1,15 +1,20 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ArrowRight, Eye, EyeOff, LogOut } from 'lucide-react';
 import { api, message } from './api.js';
 
 type Mode = 'prijava' | 'registracija';
 
-export function Account({ initialMode, name, failure }: { initialMode: Mode; name: string | null; failure: string }) {
+export function Account({ initialMode, name, failure, loading, returnTo }: {
+  initialMode: Mode; name: string | null; failure: string; loading: boolean; returnTo: string;
+}) {
   const [mode, setMode] = useState<Mode>(initialMode);
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const errorRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => { if (error || failure) errorRef.current?.focus(); }, [error, failure]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -19,7 +24,7 @@ export function Account({ initialMode, name, failure }: { initialMode: Mode; nam
       await api('/api/profil', 'POST', {
         ...Object.fromEntries(new FormData(event.currentTarget)), radnja: mode,
       });
-      location.assign('/dashboard');
+      location.assign(returnTo);
     } catch (failure) {
       setError(message(failure));
       setPending(false);
@@ -38,37 +43,40 @@ export function Account({ initialMode, name, failure }: { initialMode: Mode; nam
     }
   }
 
-  return <div className="auth-page">
-    <section className="auth-story" aria-label="O aplikaciji">
-      <a href="/" className="auth-back">← Nazad na početnu</a>
-      <div>
-        <h1>Trka počinje <span>ovde.</span></h1>
-        <p>Jedan plan. Tvoj tempo. Svaki trening na svom mestu.</p>
-      </div>
-      <div className="auth-distances">5 km <span>10 km</span> <span>21,1 km</span> <span>42,195 km</span></div>
+  const registering = mode === 'registracija';
+  const heading = name ? 'Moj nalog' : registering ? 'Kreiraj nalog' : 'Prijavi se';
+  const switchMode = (next: Mode) => {
+    setMode(next);
+    setError('');
+    setShowPassword(false);
+  };
+
+  return <div className="auth-layout">
+    <section className="heading"><h1>{heading}</h1>
+      <p>{name ? <>Prijavljen nalog <strong>{name}</strong></> : 'Sačuvaj svoj plan i nastavi tamo gde si stao.'}</p>
+      <img src="/marathon-hero.webp" width={960} height={1200} alt="" />
     </section>
-    <section className="auth-main" aria-labelledby="auth-title">
-      {name ? <div className="auth-form">
-        <h2 id="auth-title">Već si prijavljen</h2>
-        <p className="muted">Nalog: <strong>{name}</strong></p>
-        {(error || failure) && <p className="errors" role="alert">{error || failure}</p>}
-        <a className="button" href="/dashboard">Otvori dashboard <ArrowRight size={18} /></a>
-        <button className="button secondary" disabled={pending} onClick={() => void logout()}><LogOut size={18} /> Odjavi se</button>
-      </div> : <div className="auth-form">
-        <h2 id="auth-title">{mode === 'prijava' ? 'Dobro došao nazad' : 'Kreni sa treningom'}</h2>
-        <p className="muted">{mode === 'prijava' ? 'Prijavi se i nastavi svoj plan.' : 'Napravi nalog i sačuvaj svoj prvi plan.'}</p>
-        <div className="auth-switch" role="group" aria-label="Izaberi radnju">
-          <button type="button" aria-pressed={mode === 'prijava'} onClick={() => { setMode('prijava'); setError(''); }}>Prijava</button>
-          <button type="button" aria-pressed={mode === 'registracija'} onClick={() => { setMode('registracija'); setError(''); }}>Registracija</button>
+    <section className="panel auth-forms" aria-label={heading} aria-busy={pending || loading}>
+      {(error || failure) && <p className="errors" role="alert" tabIndex={-1} ref={errorRef}>{error || failure}</p>}
+      {loading ? <p role="status">Provera naloga…</p> : name ? <div className="actions">
+        <a className="button" href="/dashboard">Otvori pregled <ArrowRight size={18} aria-hidden="true" /></a>
+        <button className="button secondary" disabled={pending} onClick={() => void logout()}><LogOut size={18} aria-hidden="true" /> Odjavi se</button>
+      </div> : <>
+        <div className="auth-switch" role="group" aria-label="Pristup nalogu">
+          <button className="button secondary" type="button" disabled={pending} aria-pressed={!registering} onClick={() => switchMode('prijava')}>Prijava</button>
+          <button className="button secondary" type="button" disabled={pending} aria-pressed={registering} onClick={() => switchMode('registracija')}>Registracija</button>
         </div>
-        {(error || failure) && <p className="errors" role="alert">{error || failure}</p>}
-        <form className="form" onSubmit={event => void submit(event)}>
-          <label>Korisničko ime<input name="korisnicko_ime" autoComplete="username" minLength={mode === 'registracija' ? 3 : undefined} maxLength={32} required /></label>
-          <label>Lozinka<span className="password-field"><input name="lozinka" type={showPassword ? 'text' : 'password'} autoComplete={mode === 'prijava' ? 'current-password' : 'new-password'} minLength={mode === 'registracija' ? 12 : undefined} maxLength={128} required /><button type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? 'Sakrij lozinku' : 'Prikaži lozinku'}>{showPassword ? <EyeOff size={19} /> : <Eye size={19} />}</button></span></label>
-          {mode === 'registracija' && <p className="small">Korisničko ime ima 3–32 znaka. Koristi slova a–z, brojeve, tačku, crticu ili donju crtu. Lozinka ima 12–128 znakova.</p>}
-          <button className="button" disabled={pending}>{pending ? 'Sačekaj…' : mode === 'prijava' ? 'Prijavi se' : 'Kreiraj nalog'} <ArrowRight size={18} /></button>
+        <form key={mode} className="form" onSubmit={event => void submit(event)}>
+          <label>Korisničko ime<input name="korisnicko_ime" autoComplete="username" autoCapitalize="none" spellCheck={false} minLength={registering ? 3 : undefined} maxLength={32} required /></label>
+          <div className="form-field"><label htmlFor="account-password">Lozinka</label>
+            <span className="password-field"><input id="account-password" name="lozinka" type={showPassword ? 'text' : 'password'} autoComplete={registering ? 'new-password' : 'current-password'} minLength={registering ? 12 : undefined} maxLength={128} required />
+              <button type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? 'Sakrij lozinku' : 'Prikaži lozinku'}>{showPassword ? <EyeOff size={19} aria-hidden="true" /> : <Eye size={19} aria-hidden="true" />}</button>
+            </span>
+          </div>
+          {registering && <p className="small">Za korisničko ime koristi 3–32 znaka (slova a–z, brojeve, tačku, crticu ili donju crtu). Lozinka ima 12–128 znakova.</p>}
+          <button className="button" disabled={pending}>{pending ? 'Sačekaj…' : heading} <ArrowRight size={18} aria-hidden="true" /></button>
         </form>
-      </div>}
+      </>}
     </section>
   </div>;
 }

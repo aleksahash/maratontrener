@@ -21,7 +21,7 @@ function description(code: number) {
   return 'Kiša ili pljuskovi';
 }
 
-const unavailable: Forecast = { temperature: '—', detail: 'Prognoza još nije dostupna.' };
+const unavailable: Forecast = { temperature: '–', detail: 'Prognoza još nije dostupna.' };
 
 async function getForecast(city: City, date: string, days: number, signal: AbortSignal): Promise<Forecast> {
   const [, latitude, longitude] = CITIES[city];
@@ -94,7 +94,7 @@ export function Weather({ raceDate }: { raceDate?: string }) {
     </div>
     <div className="home-readings" id="forecast" aria-live="polite">
       <Reading title={'Danas · ' + CITIES[city][0]} data={local} />
-      <Reading title={near && raceDate ? formatDate(raceDate) + ' · Beograd' : 'Dan trke'} data={near ? race : { temperature: '—', detail: raceInfo }} />
+      <Reading title={near && raceDate ? formatDate(raceDate) + ' · Beograd' : 'Dan trke'} data={near ? race : { temperature: '–', detail: raceInfo }} />
     </div>
     <a className="home-source" href="https://open-meteo.com">Podaci · Open-Meteo <ArrowUpRight size={14} aria-hidden="true" /></a>
   </article>;
