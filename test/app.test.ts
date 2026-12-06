@@ -45,7 +45,7 @@ test('HTTP stranice, validacija, izolacija i CRUD nad SQLite bazom', async ({ on
   const base = 'http://127.0.0.1:' + address.port;
   const oldAccountPage = await fetch(base + '/nalog', { redirect: 'manual' });
   assert.equal(oldAccountPage.status, 302);
-  assert.equal(oldAccountPage.headers.get('location'), '/?panel=profil');
+  assert.equal(oldAccountPage.headers.get('location'), '/prijava');
   let cookie = '';
   const req = (path: string, { method = 'GET', body, owner = cookie }: { method?: string; body?: object; owner?: string } = {}) => fetch(base + path, {
     method, headers: { Cookie: owner, 'Content-Type': 'application/json' },

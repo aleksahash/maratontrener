@@ -71,7 +71,7 @@ export function Home({ openAccount }: { openAccount: () => void }) {
           {state.kind === 'plan' && <TrainingToday plan={state.plan} />}
           {state.kind === 'status' && <p>{state.text}</p>}
           {state.kind === 'guest' && <><p>Prijavi se da vidiš svoj plan.</p>
-            <button type="button" className="home-login" onClick={openAccount} aria-haspopup="dialog">Prijava <LogIn size={16} aria-hidden="true" /></button>
+            <button type="button" className="home-login" onClick={openAccount}>Prijava <LogIn size={16} aria-hidden="true" /></button>
           </>}
         </div>
       </article>
