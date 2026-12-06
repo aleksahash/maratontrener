@@ -1,17 +1,30 @@
-export function calculatePace(distance: number, seconds: number, interval: 1 | 5) {
+export type PaceStrategy = 'ravnomerno' | 'brzi-finis';
+
+export function calculatePace(distance: number, seconds: number, interval: number, strategy: PaceStrategy = 'ravnomerno') {
   if (!Number.isFinite(distance) || distance <= 0 || distance > 42.195 ||
-      !Number.isFinite(seconds) || seconds <= 0 || !Number.isInteger(seconds)) {
-    throw new RangeError('Proveri distancu i ciljno vreme.');
+      !Number.isInteger(seconds) || seconds <= 0 || !Number.isInteger(interval) || interval <= 0) {
+    throw new RangeError('Proveri distancu, ciljno vreme i deonicu.');
   }
 
   const pace = seconds / distance;
+  const halfway = distance / 2;
+  const firstHalfExact = seconds * (strategy === 'brzi-finis' ? .51 : .5);
+  const secondHalfExact = seconds - firstHalfExact;
+  function elapsedAt(km: number) {
+    if (km === distance) return seconds;
+    const first = Math.min(km, halfway) / halfway * firstHalfExact;
+    const second = Math.max(0, km - halfway) / halfway * secondHalfExact;
+    return Math.round(first + second);
+  }
+
   const splits = Array.from({ length: Math.ceil(distance / interval) }, (_, index) => {
     const end = Math.min(distance, (index + 1) * interval);
-    const elapsed = Math.round(end * pace);
-    const previous = Math.round(index * interval * pace);
+    const elapsed = elapsedAt(end);
+    const previous = elapsedAt(index * interval);
     return { distance: end, elapsed, segment: elapsed - previous };
   });
-  return { pace, splits };
+  const firstHalf = Math.round(firstHalfExact);
+  return { pace, firstHalf, secondHalf: seconds - firstHalf, splits };
 }
 
 export function formatTime(seconds: number, showHours = true) {
