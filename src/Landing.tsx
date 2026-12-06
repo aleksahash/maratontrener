@@ -39,7 +39,7 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
     <section className="landing-features" aria-label="Šta možeš u aplikaciji">
       <div><TrendingUp aria-hidden="true" /><h2>Plan koji prati napredak</h2><p>Pregled po nedeljama, ciljni tempo, zabeleženi kilometri i završeni treninzi na jednom mestu.</p></div>
       <div><CalendarDays aria-hidden="true" /><h2>Raspored po tvom ritmu</h2><p>Izaberi dane za trčanje i dan za duži trening. Po potrebi izmeni rezultat ili dodaj aktivnost.</p></div>
-      <div><FileText aria-hidden="true" /><h2>Dokumenti uz trening</h2><p>Otvori Markdown, DOCX i PDF u pregledaču i sačuvaj poslednji dokument na uređaju.</p></div>
+      <div><FileText aria-hidden="true" /><h2>Dokumenti uz trening</h2><p>Otvori Markdown i DOCX u pregledaču i sačuvaj poslednji dokument na uređaju.</p></div>
     </section>
     <section className="landing-end"><h2>Tvoj sledeći trening počinje planom.</h2><a className="button" href={signedIn ? '/novi-plan' : '/prijava'}>Napravi plan <ArrowRight size={19} /></a></section>
   </div>;

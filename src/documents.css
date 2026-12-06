@@ -3,7 +3,6 @@
 .documents label { display: grid; gap: 6px; }
 .documents input[type="file"] { width: 100%; max-width: 32rem; }
 .documents article { display: grid; min-width: 0; gap: 12px; border-top: 1px solid var(--line); padding-top: 16px; }
-.documents canvas { display: block; max-width: 100%; height: auto; background: white; }
 .document-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 .document-text { white-space: pre-wrap; }
 .document-markdown { min-width: 0; overflow-x: auto; }

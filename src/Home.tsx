@@ -50,6 +50,6 @@ export function Home({ name, openAccount }: { name: string | null; openAccount: 
         <Weather raceDate={plan.datum_trke} />
       </div>
     </>}
-    <section className="dashboard-links" aria-label="Brze prečice"><a href="/moj-plan"><CalendarDays aria-hidden="true" /><span><strong>Moj plan</strong><small>Raspored i rezultati</small></span><ArrowRight size={18} /></a><a href="/dokumenti"><FileText aria-hidden="true" /><span><strong>Dokumenti</strong><small>Markdown, DOCX i PDF</small></span><ArrowRight size={18} /></a></section>
+    <section className="dashboard-links" aria-label="Brze prečice"><a href="/moj-plan"><CalendarDays aria-hidden="true" /><span><strong>Moj plan</strong><small>Raspored i rezultati</small></span><ArrowRight size={18} /></a><a href="/dokumenti"><FileText aria-hidden="true" /><span><strong>Dokumenti</strong><small>Markdown i DOCX</small></span><ArrowRight size={18} /></a></section>
   </div>;
 }
