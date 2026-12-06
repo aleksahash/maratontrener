@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import type { PDFDocumentProxy, PDFDocumentLoadingTask, RenderTask } from 'pdfjs-dist';
-import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import './documents.css';
 
 type LocalDocument = { name: string; bytes: ArrayBuffer };
@@ -97,7 +96,7 @@ export default function Documents() {
       }
       const pdfjs = await import('pdfjs-dist');
       if (!active) return;
-      pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
+      pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
       task = pdfjs.getDocument({ data: doc.bytes.slice(0), useWorkerFetch: false, disableWorkerRendering: true });
       return { kind: 'pdf', pdf: await task.promise };
     }

@@ -86,3 +86,19 @@ main:has(.home-page) { padding-block: clamp(20px, 3vw, 42px) clamp(32px, 4vw, 56
   .home-cover-copy p { margin: 14px 0 19px; }
   .home-date { margin-top: 13px; }
 }
+
+main:has(.home-page) { padding-top: clamp(20px, 3vw, 36px); }
+.home-cover { min-height: clamp(480px, 47vw, 620px); border: 0; border-radius: 26px; background: #14243a; }
+.home-cover-image { width: 70%; object-position: 50% 43%; }
+.home-cover::before { background: linear-gradient(90deg, #111b2d 0%, #111b2df2 32%, #111b2d8a 57%, transparent 82%); }
+.home-cover-copy { padding: clamp(32px, 6vw, 86px); }
+.home-cover h1 { max-width: 12ch; font-size: clamp(3.4rem, 6.5vw, 6.6rem); font-weight: 760; line-height: .98; }
+.home-cover h1 em { font-style: normal; }
+.home-cover-copy p { max-width: 35ch; font-size: 1.12rem; line-height: 1.6; }
+.home-cta { min-height: 56px; }
+.home-overview { gap: 20px; border: 0; margin-top: 22px; }
+.home-training, .home-weather { min-height: 240px; padding: clamp(22px, 3vw, 36px); border: 1px solid #ffffff20; border-radius: 20px; background: var(--panel); }
+.home-weather { border-left: 1px solid #ffffff20; }
+.home-date { margin-top: 25px; }
+@media (max-width: 760px) { .home-overview { gap: 14px; } .home-weather { border-top: 1px solid #ffffff20; } }
+@media (max-width: 550px) { .home-cover { min-height: auto; } .home-cover-image { width: 100%; } .home-cover-copy { padding: 24px; } .home-cover h1 { font-size: clamp(2.8rem, 10vw, 3.7rem); } }

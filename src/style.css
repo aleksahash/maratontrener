@@ -188,3 +188,53 @@ footer span:first-child { font-weight: 750; color: var(--text); }
   .top nav { justify-content: space-between; }
 }
 #plan-status { margin-top: 24px; }
+
+/* Visual system */
+:root { font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif; --line: #304055; }
+body { background: radial-gradient(circle at 90% 0%, #182841 0, transparent 40%), var(--bg); }
+.shell { width: min(1280px, calc(100% - 48px)); }
+header { background: #0a101eea; backdrop-filter: blur(18px); position: sticky; top: 0; z-index: 4; border-bottom-color: #ffffff1c; }
+.top { min-height: 86px; gap: 34px; }
+.brand { font-size: .9rem; letter-spacing: .025em; }
+.brand-mark { width: 42px; height: 42px; margin-right: 11px; border-radius: 50%; background: var(--yellow); }
+nav { margin-left: auto; gap: 8px; }
+nav a { border: 0; border-radius: 100px; padding-inline: 18px; }
+nav [aria-current] { color: var(--ink); background: var(--yellow); }
+#account-link { border-radius: 100px; padding-inline: 18px; background: transparent; }
+main { padding-block: clamp(28px, 4vw, 56px); }
+h1, h2, h3 { letter-spacing: -.045em; }
+h1 { font-weight: 760; }
+.heading { padding: 8px 0 28px; }
+.heading p { margin-top: 12px; }
+.button { border-radius: 100px; padding-inline: 24px; }
+.panel { border: 1px solid #ffffff1b; border-radius: 20px; box-shadow: 0 18px 50px #03081230; }
+.workspace, #plan-content { gap: clamp(22px, 4vw, 54px); }
+.form fieldset { gap: 16px; padding-bottom: 26px; }
+.form legend { color: var(--text); }
+input:not([type=checkbox]), select { border-radius: 10px; background: #0b1525; padding-inline: 14px; }
+.chips label { border-radius: 100px; padding-inline: 14px; }
+.schedule details { border-top-color: #ffffff24; }
+.schedule details[open] { border-radius: 12px; }
+summary { padding: 17px; }
+.session { padding: 16px 17px; }
+dialog { border: 1px solid #ffffff30; border-radius: 24px; box-shadow: 0 30px 100px #0009; }
+#account-dialog { width: min(520px, calc(100% - 28px)); padding: clamp(24px, 4vw, 38px); }
+.account-header { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
+.account-header h2 { margin-top: 5px; font-size: clamp(1.9rem, 4vw, 2.6rem); }
+.eyebrow { color: var(--yellow); font-size: .7rem; font-weight: 800; letter-spacing: .16em; }
+.icon-button { display: grid; place-items: center; width: 42px; height: 42px; flex: none; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--text); cursor: pointer; }
+.icon-button:hover { border-color: var(--yellow); color: var(--yellow); }
+.account-intro { margin: 20px 0 24px; }
+.account-tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border: 1px solid var(--line); border-radius: 100px; background: var(--bg); }
+.account-tabs button { min-height: 42px; border: 0; border-radius: 100px; background: transparent; color: var(--muted); font-weight: 750; cursor: pointer; }
+.account-tabs [aria-selected=true] { background: var(--yellow); color: var(--ink); }
+.account-form { margin-top: 24px; }
+.account-form .button { width: 100%; margin-top: 6px; }
+.password-field { display: flex; position: relative; }
+.password-field input { padding-right: 52px; }
+.password-field button { position: absolute; right: 4px; top: 2px; display: grid; place-items: center; width: 42px; height: 40px; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.password-field button:hover { color: var(--yellow); }
+#signed-in { margin-top: 26px; }
+#signed-in .button { width: fit-content; }
+footer { border-color: #ffffff1c; }
+@media (max-width: 760px) { header { position: static; } .shell { width: calc(100% - 32px); } .top { gap: 8px; } nav { margin-left: 0; } }
