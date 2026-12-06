@@ -1,9 +1,10 @@
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { generatePlan } from './public/logic.js';
+import { generatePlan } from '../shared/logic.js';
+import type { PlanInput } from '../shared/logic.js';
 
-export function openDatabase(filename) {
+export function openDatabase(filename: string) {
   if (filename !== ':memory:') mkdirSync(dirname(filename), { recursive: true });
   const db = new DatabaseSync(filename);
   db.exec('PRAGMA busy_timeout = 5000;');
@@ -23,7 +24,7 @@ export function openDatabase(filename) {
   return db;
 }
 
-export function savePlan(db, owner, plan) {
+export function savePlan(db: DatabaseSync, owner: string, plan: PlanInput) {
   db.exec('BEGIN IMMEDIATE');
   try {
     const { lastInsertRowid } = db.prepare(`

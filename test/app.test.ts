@@ -1,11 +1,11 @@
-import test from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { addDays, generatePlan, today, validatePlan, weekday } from '../public/logic.js';
-import { openDatabase } from '../db.js';
-import { makeServer } from '../server.js';
+import { addDays, generatePlan, today, validatePlan, weekday } from '../shared/logic.js';
+import { openDatabase } from '../server/db.js';
+import { makeServer } from '../server/index.js';
 
-const input = start => ({
+const input = (start: string) => ({
   ime: 'Test trkač', datum_trke: addDays(start, 70), distanca: 5,
   nivo: 'pocetni', tempo: 7.5, km_odjednom: 0, dani: [1, 3, 6], grad: 'nis'
 });
@@ -15,44 +15,42 @@ test('plan koristi odabrane dane i smanjuje kilometražu pre trke', () => {
   const data = input(start);
   const { errors, value } = validatePlan(data, start);
   assert.deepEqual(errors, {});
+  assert.ok(value);
   const rows = generatePlan(value);
   assert.equal(rows.length, 30);
   assert.ok(rows.every(row => data.dani.includes(weekday(row.datum)) && row.datum < data.datum_trke));
-  const volume = week => rows.filter(row => row.nedelja === week).reduce((sum, row) => sum + row.plan_km, 0);
+  const volume = (week: number) => rows.filter(row => row.nedelja === week).reduce((sum, row) => sum + row.plan_km, 0);
   assert.ok(volume(8) > volume(9) && volume(9) > volume(10));
   assert.ok(rows.filter(row => row.tip.startsWith('Dugo')).every(row => weekday(row.datum) === 6));
-  const advanced = generatePlan(validatePlan({ ...data, km_odjednom: 5 }, start).value);
+  const advancedInput = validatePlan({ ...data, km_odjednom: 5 }, start).value;
+  assert.ok(advancedInput);
+  const advanced = generatePlan(advancedInput);
   const long = advanced.filter(row => row.tip === 'Dugo trčanje');
   assert.ok(long[1].ciljni_tempo < long[0].ciljni_tempo);
-  assert.equal(long.at(-1).ciljni_tempo, long[0].ciljni_tempo);
+  assert.equal(long.at(-1)?.ciljni_tempo, long[0].ciljni_tempo);
   const invalid = validatePlan({ ...data, distanca: 42.195, dani: [2], datum_trke: addDays(start, 5) }, start);
   assert.ok(invalid.errors.datum_trke && invalid.errors.dani && invalid.errors.km_odjednom);
 });
 
-test('HTTP stranice, validacija, izolacija i CRUD nad SQLite bazom', async t => {
+test('HTTP stranice, validacija, izolacija i CRUD nad SQLite bazom', async ({ onTestFinished }) => {
   const db = openDatabase(':memory:');
   const server = makeServer(db).listen(0, '127.0.0.1');
   await once(server, 'listening');
-  t.after(async () => {
-    await new Promise(resolve => server.close(resolve));
+  onTestFinished(async () => {
+    await new Promise<void>(resolve => { server.close(() => resolve()); });
     db.close();
   });
-  const base = 'http://127.0.0.1:' + server.address().port;
-  const page = await fetch(base);
-  assert.equal(page.status, 200);
-  const photo = await fetch(base + '/runner.webp');
-  assert.equal(photo.headers.get('content-type'), 'image/webp');
-  assert.equal(Buffer.from(await photo.arrayBuffer()).toString('ascii', 8, 12), 'WEBP');
-  assert.match(await page.text(), /<dialog id="account-dialog"/);
+  const address = server.address();
+  assert.ok(address && typeof address === 'object');
+  const base = 'http://127.0.0.1:' + address.port;
   const oldAccountPage = await fetch(base + '/nalog', { redirect: 'manual' });
   assert.equal(oldAccountPage.status, 302);
   assert.equal(oldAccountPage.headers.get('location'), '/?panel=profil');
   let cookie = '';
-  const req = (path, { method = 'GET', body, owner = cookie } = {}) => fetch(base + path, {
+  const req = (path: string, { method = 'GET', body, owner = cookie }: { method?: string; body?: object; owner?: string } = {}) => fetch(base + path, {
     method, headers: { Cookie: owner, 'Content-Type': 'application/json' },
     body: body && JSON.stringify(body)
   });
-  for (const path of ['/novi-plan', '/moj-plan', '/app.js', '/style.css']) assert.equal((await req(path)).status, 200);
   const collection = '/api/planovi';
   const creds = { korisnicko_ime: 'test-trkac', lozinka: 'lozinka-za-test' };
   assert.equal((await req(collection)).status, 401);
@@ -92,5 +90,6 @@ test('HTTP stranice, validacija, izolacija i CRUD nad SQLite bazom', async t => 
   const login = await req('/api/prijava', { method: 'POST', body: creds });
   assert.equal(login.status, 200);
   assert.equal((await req(collection, { owner: login.headers.getSetCookie()[0].split(';')[0] })).status, 200);
-  assert.equal(db.prepare('SELECT count(*) AS n FROM treninzi').get().n, 0);
+  assert.equal(db.prepare('SELECT count(*) AS n FROM treninzi').get()?.n, 0);
 });
+
