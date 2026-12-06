@@ -105,26 +105,35 @@ export default function Documents() {
     finally { setBusy(false); }
   }
 
-  return <section className="panel documents" aria-labelledby="documents-title">
-    <h1 id="documents-title">Dokumenti za trening</h1>
-    <p>Otvori Markdown ili DOCX na ovom uređaju. Dokument ostaje u tvom pregledaču.</p>
-    <label>Otvori dokument <input type="file" accept=".md,.markdown,.docx" onChange={e => {
-      choose(e.target.files?.[0]);
-      e.target.value = '';
-    }} /></label>
-    {error && <p role="alert">{error}</p>}
-    {(reading || (current && !preview && !error)) && <p role="status">Učitavanje dokumenta…</p>}
-    {preview && current && <article aria-label="Pregled dokumenta">
-      <h2>{current.name}</h2>
-      <div className="document-meta"><span>{preview.text.match(/[\p{L}\p{N}]+/gu)?.length ?? 0} reči</span><CopyText text={preview.text} /></div>
-      {preview.kind === 'md' ? <div className="document-markdown"><Markdown remarkPlugins={[remarkGfm]} components={{
-          img: ({ alt }) => <span>{alt}</span>,
-          input: props => <input {...props} aria-label={props.checked ? 'Završeno' : 'Nije završeno'} />,
-        }}>{preview.text}</Markdown></div> : <div className="document-text">{preview.text}</div>}
-    </article>}
-    {preview && current && saved !== current && <button className="button secondary" disabled={busy} onClick={() => remember(current)}>Zapamti dokument na uređaju</button>}
-    {saved && <div className="document-actions"><span>Zapamćen dokument · {saved.name}</span>
-      <button className="button secondary" disabled={busy} onClick={() => remember(null)}>Ukloni zapamćeni dokument</button></div>}
-    {storageError && <p role="alert">{storageError}</p>}
-  </section>;
+  const pendingPreview = reading || (current && !preview && !error);
+  return <>
+    <section className="heading"><h1>Dokumenti za trening</h1>
+      <p>Otvori Markdown ili DOCX na ovom uređaju. Dokument ostaje u tvom pregledaču.</p>
+    </section>
+    <div className="documents">
+      <section className="panel document-controls" aria-label="Datoteka">
+        <label>Otvori dokument <input type="file" accept=".md,.markdown,.docx" onChange={event => {
+          choose(event.target.files?.[0]);
+          event.target.value = '';
+        }} /></label>
+        {preview && current && saved !== current && <button className="button secondary" disabled={busy} onClick={() => remember(current)}>Zapamti dokument na uređaju</button>}
+        {saved && <div className="document-actions"><span>Zapamćen dokument · {saved.name}</span>
+          <button className="button secondary" disabled={busy} onClick={() => remember(null)}>Ukloni zapamćeni dokument</button></div>}
+        {storageError && <p className="errors" role="alert">{storageError}</p>}
+      </section>
+      <section className="panel document-reader" aria-label="Pregled dokumenta">
+        {error && <p className="errors" role="alert">{error}</p>}
+        {pendingPreview && <p role="status">Učitavanje dokumenta…</p>}
+        {!current && !pendingPreview && !error && <p>Izaberi datoteku da se njen sadržaj prikaže ovde.</p>}
+        {preview && current && <article>
+          <h2>{current.name}</h2>
+          <div className="document-meta"><span>{preview.text.match(/[\p{L}\p{N}]+/gu)?.length ?? 0} reči</span><CopyText text={preview.text} /></div>
+          {preview.kind === 'md' ? <div className="document-markdown"><Markdown remarkPlugins={[remarkGfm]} components={{
+              img: ({ alt }) => <span>{alt}</span>,
+              input: props => <input {...props} aria-label={props.checked ? 'Završeno' : 'Nije završeno'} />,
+            }}>{preview.text}</Markdown></div> : <div className="document-text">{preview.text}</div>}
+        </article>}
+      </section>
+    </div>
+  </>;
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import { CalendarDays } from 'lucide-react';
 import { DAYS, LEVELS, RACES, daysBetween, today, validDate, validatePlan } from '../shared/logic.js';
 import { ApiError, api, message, planLink } from './api.js';
 
@@ -32,7 +33,9 @@ export function NewPlan({ openAccount }: { openAccount: () => void }) {
   }
 
   return <div className="workspace setup">
-    <section className="heading"><h1>Novi plan</h1><p>Unesi datum i distancu trke, pa izaberi dane koji ti odgovaraju za trening.</p></section>
+    <section className="heading"><h1>Novi plan</h1><p>Unesi datum i distancu trke, pa izaberi dane koji ti odgovaraju za trening.</p>
+      <output className="setup-countdown" aria-live="polite">{days > 0 && <><CalendarDays size={19} aria-hidden="true" /> Do trke ima {days} dana ({(days / 7).toLocaleString('sr-Latn-RS', { maximumFractionDigits: 1 })} nedelja).</>}</output>
+    </section>
     <form className="panel form" noValidate onSubmit={submit} aria-busy={pending}>
       <fieldset><legend>Trka</legend><div className="field-grid">
         <label>Datum trke<input type="date" name="datum_trke" value={date} onChange={event => setDate(event.target.value)} aria-invalid={Boolean(errors.datum_trke)} /></label>
@@ -61,8 +64,7 @@ export function NewPlan({ openAccount }: { openAccount: () => void }) {
       {Object.keys(errors).length > 0 && <div className="errors" role="alert" tabIndex={-1} ref={errorBox}>
         <ul>{Object.entries(errors).map(([key, value]) => <li key={key}>{value}</li>)}</ul>
       </div>}
-      <div className="split wrap"><button className="button" disabled={pending}>{pending ? 'Priprema plana…' : 'Napravi plan'}</button>
-        <output className="muted">{days > 0 && `Do trke ima ${days} dana (${(days / 7).toFixed(1)} nedelja).`}</output></div>
+      <button className="button" disabled={pending}>{pending ? 'Priprema plana…' : 'Napravi plan'}</button>
     </form>
   </div>;
 }

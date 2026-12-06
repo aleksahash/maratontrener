@@ -1,14 +1,17 @@
-.documents { display: grid; min-width: 0; gap: 16px; margin-block: 24px; overflow-wrap: anywhere; }
-.documents > .button { justify-self: start; }
-.documents label { display: grid; gap: 6px; }
-.documents input[type="file"] { width: 100%; max-width: 32rem; }
-.documents article { display: grid; min-width: 0; gap: 12px; border-top: 1px solid var(--line); padding-top: 16px; }
-.document-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.documents { display: grid; grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr); gap: 1rem; align-items: start; overflow-wrap: anywhere; }
+.document-controls, .document-reader, .document-reader article { display: grid; min-width: 0; gap: 1rem; }
+.document-controls label { display: grid; gap: .6rem; font-weight: 700; }
+.document-controls input[type="file"] { border-style: dashed; padding: .8rem; font-weight: 400; }
+.document-controls input::file-selector-button { color: var(--ink); background: var(--accent); border: 0; border-radius: 3px; min-height: 44px; margin-inline-end: .7rem; padding: .3rem .6rem; font: inherit; font-weight: 700; cursor: pointer; }
+.document-controls > .button { justify-self: start; }
+.document-actions { display: grid; justify-items: start; gap: .6rem; border-top: 1px solid var(--line); padding-top: .8rem; }
+.document-reader { min-height: 11rem; }
 .document-text { white-space: pre-wrap; }
 .document-markdown { min-width: 0; overflow-x: auto; }
 .document-markdown > * + * { margin-top: .8em; }
 .document-markdown th, .document-markdown td { border: 1px solid var(--line); padding: .35em .65em; }
 .document-markdown table { border-collapse: collapse; }
-.document-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 1px solid var(--line); color: var(--muted); }
-.copy-control { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.copy-control .button { min-height: 39px; }
+.document-markdown pre { overflow: auto; background: var(--bg); padding: .8rem; }
+.document-meta { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; padding-bottom: .75rem; border-bottom: 1px solid var(--line); color: var(--muted); }
+.copy-control { display: flex; align-items: center; gap: .65rem; flex-wrap: wrap; }
+@media (max-width: 760px) { .documents { grid-template-columns: minmax(0, 1fr); } }
