@@ -42,8 +42,8 @@ export function Account({ initialMode, name, failure }: { initialMode: Mode; nam
     <section className="auth-story" aria-label="O aplikaciji">
       <a href="/" className="auth-back">← Nazad na početnu</a>
       <div>
-        <h1>Svaki cilj počinje <span>prvim korakom.</span></h1>
-        <p>Sačuvaj svoj plan, prati treninge i nastavi tačno tamo gde si stao.</p>
+        <h1>Trka počinje <span>ovde.</span></h1>
+        <p>Jedan plan. Tvoj tempo. Svaki trening na svom mestu.</p>
       </div>
       <div className="auth-distances">5 km <span>10 km</span> <span>21,1 km</span> <span>42,195 km</span></div>
     </section>

@@ -1,6 +1,6 @@
 .dashboard { display: grid; gap: 26px; }
 .dashboard-head { display: flex; justify-content: space-between; align-items: end; gap: 20px; padding-block: 15px 10px; }
-.dashboard-head h1 { font-size: clamp(3.2rem, 5vw, 5.5rem); }
+.dashboard-head h1 { max-width: 100%; overflow-wrap: anywhere; font-size: clamp(3.2rem, 5vw, 5.5rem); }
 .dashboard-head p { margin-top: 8px; }
 .dashboard-head .button { flex: none; }
 .dashboard-focus { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(220px, .5fr); min-height: 310px; border-radius: 16px; overflow: hidden; background: var(--yellow); color: var(--ink); }
