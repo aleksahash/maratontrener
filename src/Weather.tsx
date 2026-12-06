@@ -69,7 +69,10 @@ function Reading({ title, data }: { title: string; data?: Forecast }) {
 }
 
 export function Weather({ raceDate }: { raceDate?: string }) {
-  const [city, setCity] = useState<City>('beograd');
+  const [city, setCity] = useState<City>(() => {
+    const saved = localStorage.getItem('maraton-grad');
+    return saved && saved in CITIES ? saved as City : 'beograd';
+  });
   const date = today();
   const untilRace = raceDate ? daysBetween(date, raceDate) : Infinity;
   const near = untilRace >= 0 && untilRace < 17;
@@ -80,7 +83,11 @@ export function Weather({ raceDate }: { raceDate?: string }) {
     <div className="home-weather-title">
       <div className="home-section-title"><CloudSun aria-hidden="true" /><h2>Vreme za trčanje</h2></div>
       <label className="home-city"><MapPin size={15} aria-hidden="true" /><span className="visually-hidden">Grad prognoze</span>
-        <select id="weather-city" value={city} onChange={event => setCity(event.target.value as City)}>
+        <select id="weather-city" value={city} onChange={event => {
+          const selected = event.target.value as City;
+          setCity(selected);
+          localStorage.setItem('maraton-grad', selected);
+        }}>
           {Object.entries(CITIES).map(([id, [name]]) => <option key={id} value={id}>{name}</option>)}
         </select>
       </label>

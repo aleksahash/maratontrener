@@ -102,3 +102,5 @@ main:has(.home-page) { padding-top: clamp(20px, 3vw, 36px); }
 .home-date { margin-top: 25px; }
 @media (max-width: 760px) { .home-overview { gap: 14px; } .home-weather { border-top: 1px solid #ffffff20; } }
 @media (max-width: 550px) { .home-cover { min-height: auto; } .home-cover-image { width: 100%; } .home-cover-copy { padding: 24px; } .home-cover h1 { font-size: clamp(2.8rem, 10vw, 3.7rem); } }
+.next-training { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.next-training strong { color: var(--text); }

@@ -19,6 +19,14 @@ test('glavne stranice i nalog', async ({ page }) => {
 
 test('početna strana nema ozbiljne pristupačne greške', async ({ page }) => {
   await page.goto('/');
+  const city = page.getByLabel('Grad prognoze');
+  await city.selectOption({ index: 1 });
+  const selected = await city.inputValue();
+  await page.reload();
+  await expect(page.getByLabel('Grad prognoze')).toHaveValue(selected);
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations.filter(item => ['critical', 'serious'].includes(item.impact ?? ''))).toEqual([]);
+  await page.goto('/prijava');
+  const authResults = await new AxeBuilder({ page }).analyze();
+  expect(authResults.violations.filter(item => ['critical', 'serious'].includes(item.impact ?? ''))).toEqual([]);
 });

@@ -17,6 +17,7 @@ function TrainingToday({ plan }: { plan: Plan }) {
   const heading = session?.tip ?? (plan.datum_trke === date ? 'Dan trke' : 'Dan za odmor');
   const scheduled = plan.treninzi.filter(item => item.plan_km);
   const completed = scheduled.filter(item => item.zavrsen).length;
+  const next = scheduled.find(item => item.datum > date);
   let detail = RACES[plan.distanca].label + ' · ' + formatDate(plan.datum_trke);
   if (session) detail = km(session.plan_km) + ' km · oko ' + session.trajanje + ' min';
   if (session?.zavrsen) detail = session.opcija === 'cucnjevi' ? 'Evidentirani su čučnjevi.' : 'Aktivnost je evidentirana.';
@@ -24,6 +25,7 @@ function TrainingToday({ plan }: { plan: Plan }) {
     <h3>{heading}</h3><p>{detail}</p>
     <progress max={scheduled.length || 1} value={completed} aria-label="Napredak plana" />
     <p className="small">{completed} od {scheduled.length} završenih treninga</p>
+    {next && <p className="next-training">Sledeći trening <strong>{next.tip}</strong> · {formatDate(next.datum)}</p>}
   </>;
 }
 
