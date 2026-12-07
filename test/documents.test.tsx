@@ -3,7 +3,7 @@ import 'fake-indexeddb/auto';
 import { readFileSync } from 'node:fs';
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import Documents from '../src/Documents.js';
+import Documents from '../src/produkt/Beleznica.js';
 
 afterEach(cleanup);
 
