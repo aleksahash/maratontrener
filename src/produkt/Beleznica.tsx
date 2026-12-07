@@ -41,8 +41,7 @@ export function storedDocument(promena?: LokalniDokument | null): Promise<Lokaln
 async function sadrzaj(dokument: LokalniDokument): Promise<Pregled> {
   if (/\.pdf$/i.test(dokument.name)) {
     const pdfjs = await import('pdfjs-dist');
-    const { default: radnik } = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
-    pdfjs.GlobalWorkerOptions.workerSrc = radnik;
+    pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
     const zadatak = pdfjs.getDocument({ data: dokument.bytes.slice(0) });
     try {
       const pdf = await zadatak.promise;
