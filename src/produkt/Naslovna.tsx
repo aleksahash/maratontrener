@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Activity,
   ArrowDownRight,
@@ -326,58 +326,9 @@ function CestaPitanja() {
 export function Naslovna({ prijavljen }: { prijavljen: boolean }) {
   const [izbor, setIzbor] = useState(0);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const rucniIzbor = useRef<boolean | null>(null);
   const [snimakSePusta, setSnimakSePusta] = useState(false);
   const primer = demo[izbor];
   const akcija = prijavljen ? '/novi-plan' : '/prijava?mode=registracija';
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-
-    const motionPreference = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    );
-    let videoIsVisible = false;
-    const syncPlayback = () => {
-      if (
-        videoIsVisible &&
-        document.visibilityState === 'visible' &&
-        (rucniIzbor.current ?? !motionPreference.matches)
-      ) {
-        if (video.paused) {
-          void video.play().catch((error: unknown) => {
-            console.error('Automatsko puštanje videa nije uspelo.', error);
-          });
-        }
-      } else if (!video.paused) {
-        video.pause();
-      }
-    };
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        videoIsVisible = entry.isIntersecting;
-        syncPlayback();
-      },
-      { threshold: 0.25 },
-    );
-    const handleVisibilityChange = () => syncPlayback();
-    const handleMotionPreferenceChange = () => syncPlayback();
-
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    motionPreference.addEventListener('change', handleMotionPreferenceChange);
-    observer.observe(video);
-
-    return () => {
-      observer.disconnect();
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-      motionPreference.removeEventListener(
-        'change',
-        handleMotionPreferenceChange,
-      );
-      video.pause();
-    };
-  }, []);
 
   return (
     <>
@@ -497,7 +448,7 @@ export function Naslovna({ prijavljen }: { prijavljen: boolean }) {
             loop
             playsInline
             preload="none"
-            poster="/trka-staza.webp"
+            poster="/korak-pregled.webp"
             aria-label="Od plana do cilja, prikaz nedelje treninga"
             onPlay={() => setSnimakSePusta(true)}
             onPause={() => setSnimakSePusta(false)}
@@ -512,7 +463,6 @@ export function Naslovna({ prijavljen }: { prijavljen: boolean }) {
             onClick={() => {
               const video = videoRef.current;
               if (!video) return;
-              rucniIzbor.current = video.paused;
               if (video.paused) {
                 void video.play().catch(() => setSnimakSePusta(false));
               } else {

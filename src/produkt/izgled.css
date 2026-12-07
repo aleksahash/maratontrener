@@ -498,18 +498,12 @@ dl {
 .film-pokreni:hover {
   background: var(--zelena);
 }
-.korak-plejer {
-  position: relative;
-}
 .korak-film {
   display: block;
 }
 .naslovni-alati .korak-komanda {
-  position: absolute;
-  bottom: 12px;
-  left: 12px;
   min-height: 44px;
-  margin: 0;
+  margin: 10px 0 0;
   background: #17251e;
   border-color: #d1dec9;
   color: #f7faee;
