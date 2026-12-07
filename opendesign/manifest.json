@@ -1,0 +1,26 @@
+{
+  "generated": "2026-12-07T09:16:08.553Z",
+  "sections": [
+    {
+      "id": "mockups",
+      "label": "Makete",
+      "groups": []
+    },
+    {
+      "id": "design-systems",
+      "label": "Sistemi dizajna",
+      "groups": [
+        {
+          "slug": "maratontrener",
+          "label": "Maratontrener",
+          "files": [
+            {
+              "label": "Boje, tipografija i kontrole",
+              "path": "./design-systems/maratontrener/ui-kit-maratontrener/index.html"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

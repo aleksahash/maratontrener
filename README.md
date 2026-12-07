@@ -1,17 +1,17 @@
-# Maraton trener
+# Maratontrener
 
-Aplikacija na srpskom za pripremu trke na 5 km, 10 km, polumaratona ili maratona. Trkač bira datum, tempo i dane za trening. U svom rasporedu beleži aktivnosti, prati kilometražu i menja rezultate.
+Maratontrener je aplikacija na srpskoj latinici za pripremu trke na 5 km, 10 km, polumaratona i maratona.
 
-## Razvoj
+## Pokretanje u razvoju
 
-Potreban je Node.js 24 i npm. Iz direktorijuma projekta pokreni:
+Uz Node.js 24 i npm, pokreni iz korena projekta:
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Otvori adresu koju ispiše Vite (obično http://127.0.0.1:5173). Express podrazumevano sluša na portu 3000. Vite prosleđuje zahteve ka API-ju i staroj putanji za nalog.
+Otvori adresu koju ispiše Vite. Express obično sluša na portu 3000, a Vite mu prosleđuje zahteve ka API-ju.
 
 ## Produkcija
 
@@ -20,16 +20,16 @@ npm run build
 npm start
 ```
 
-Express poslužuje izgrađeni interfejs i API na istoj adresi. Podrazumevana baza je `data/maraton.sqlite`. Za postojeću instalaciju koristi istu datoteku baze i napravi njenu rezervnu kopiju pre nadogradnje. Za postavljanje na server koristi trajni disk, HTTPS i `SECURE_COOKIE=1`. Adresu, port i putanju baze podešavaju `HOST`, `PORT` i `DB_PATH`.
+Express poslužuje interfejs i API na istoj adresi. Podešavanja su `HOST`, `PORT`, `DB_PATH` i `SECURE_COOKIE`. Podrazumevana baza je `data/maraton.sqlite`. Postojeće instalacije koriste istu bazu, a pokretanje servera automatski dodaje nova polja i tabele. Za produkciju koristi trajni disk i postavi `SECURE_COOKIE=1` iza HTTPS-a.
 
 ## Korišćenje
 
-1. Na naslovnoj strani izaberi **Napravi plan treninga**, zatim se prijavi ili kreiraj nalog. Otvoriće se obrazac za plan. Prijava iz glavne navigacije otvara **Pregled**.
-2. U delu **Novi plan** odaberi trku, trenutni nivo, tempo, početnu kilometražu i dane treninga. Planer uzima u obzir dužinu priprema i smanjuje obim pred trku.
-3. U delu **Moj plan** izaberi nedelju ili prikaži ceo raspored. Možeš izmeniti ili obrisati zapis, zameniti lagani trening čučnjevima, uneti dodatnu današnju aktivnost, preimenovati ili obrisati plan. Svaka upisana aktivnost donosi 10 XP.
-4. Na **Pregledu** vidi današnji trening, napredak, kilometražu i propuštene treninge u poslednjih sedam dana. Izbor grada za prognozu ostaje sačuvan u pregledaču. Prognoza za dan trke odnosi se na Beograd i zavisi od dostupnih podataka servisa Open-Meteo.
-5. U javnom **Kalkulatoru tempa** izaberi distancu, vreme i dužinu deonice. Dobićeš prosečan tempo i prolazna vremena za ravnomernu trku.
-6. U delu **Dokumenti** otvori lokalni Markdown ili DOCX. Dokument se obrađuje u pregledaču. Tekst možeš da kopiraš, a poslednji dokument sačuvaš na uređaju.
+- Na naslovnoj odaberi **Napravi plan**. Registracija koristi ime, e-poštu i lozinku. Za stariji nalog postoji prijava korisničkim imenom.
+- **Pregled** prikazuje današnji trening, naredne termine, ciljnu trku, kilometražu i opterećenje.
+- **Plan treninga** prikazuje nedelju ili mesec. Evidentiraj rezultat i napor, označi propušten trening, pomeri budući termin ili prilagodi cilj i raspored.
+- **Dnevnik** prikazuje istoriju, subjektivni oporavak, promene opterećenja i ličnu listu za trku.
+- **Alati** izračunavaju tempo, međuvremena i raspored okrepe. Prijavljeni korisnik može da sačuva intervale okrepe.
+- **Dokumenti** lokalno prikazuju Markdown i DOCX. Izabran dokument možeš sačuvati u pregledaču.
 
 ## Provere
 
@@ -41,9 +41,6 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-## Organizacija koda
+## Organizacija
 
-- `server/` sadrži Express rute, naloge, sesije, SQLite upite i šemu.
-- `shared/` sadrži pravila planera i tipove koje koriste server i interfejs.
-- `src/` sadrži React stranice, komponente i stilove.
-- `test/` sadrži jedinične i integracione provere, a `e2e/` scenarije u pregledaču.
+Novi React interfejs je u `src/produkt/`. U `shared/` su ugovori, matematika tempa i pravila pripreme. Express, migracije i SQLite su u `server/`. [Sistem dizajna](DESIGN.md) opisuje paletu i ponašanje prikaza. [OpenDesign pregled](opendesign/index.html) pokreće se iz korena projekta preko lokalnog HTTP servera.

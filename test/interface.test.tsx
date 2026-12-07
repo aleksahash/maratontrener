@@ -3,15 +3,15 @@ import 'fake-indexeddb/auto';
 import { cleanup, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, expect, test } from 'vitest';
-import { Account } from '../src/Account.js';
+import { Ulaz } from '../src/produkt/Ulaz.js';
 import { storedDocument } from '../src/Documents.js';
 
 afterEach(cleanup);
 
 test('prijava i registracija dele isti obrazac i otkrivaju lozinku na zahtev', async () => {
-  render(<Account initialMode="prijava" name={null} failure="" loading={false} returnTo="/dashboard" />);
+  render(<Ulaz profil={null} greska="" ucitavanje={false} povratak="/dashboard" />);
   await userEvent.click(screen.getByRole('button', { name: 'Registracija' }));
-  expect(screen.getByRole('heading', { name: 'Kreiraj nalog' })).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'Napravi nalog' })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Registracija' }).getAttribute('aria-pressed')).toBe('true');
   const password = screen.getByLabelText('Lozinka');
   expect(password.getAttribute('type')).toBe('password');

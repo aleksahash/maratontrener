@@ -1,15 +1,11 @@
 # Maratontrener
 
-Maratontrener pomaže rekreativnim trkačima da organizuju pripremu za trke od 5 km do maratona. Trkač unosi datum, trenutnu formu i slobodne dane, dobija raspored i beleži aktivnosti koje je završio.
+Maratontrener pomaže rekreativnim trkačima da organizuju pripremu za trke od 5 km do maratona. Trkač unosi datum, trenutnu formu i slobodne dane, dobija raspored, beleži rezultate i spremljenost za sledeći trening.
 
-## Platform
+## Namena
 
-web
+Responzivna veb-aplikacija na srpskoj latinici. Bez naloga su dostupni prikaz mogućnosti i trkački alati. Nalog čuva planove, treninge, oporavak i pripremu za trku. Markdown i DOCX obrađuju se lokalno u pregledaču.
 
-## Upotreba
-
-Responzivna aplikacija na srpskom, sa javnom naslovnom stranom i kalkulatorom tempa. Nalog čuva lične planove i rezultate. Pregled Markdown i DOCX datoteka radi lokalno u pregledaču.
-
-## Stack
+## Tehnologija
 
 React, TypeScript i Vite na klijentu. Node.js, Express i SQLite na serveru.

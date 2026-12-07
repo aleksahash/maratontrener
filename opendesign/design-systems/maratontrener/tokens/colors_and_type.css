@@ -1,0 +1,14 @@
+:root {
+  --papir: #f5f3e9;
+  --belo: #fffdf6;
+  --mastilo: #172621;
+  --zeleno-mastilo: #365449;
+  --zelena: #245944;
+  --signal: #a33627;
+  --bledozelena: #dce8db;
+  --linija: #b6c5b7;
+  --font-naslov: "Archivo Black", sans-serif;
+  --font-tekst: "Instrument Sans", sans-serif;
+  --radijus: 14px;
+  --pokret: 180ms;
+}

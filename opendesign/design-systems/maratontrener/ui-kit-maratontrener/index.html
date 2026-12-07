@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maratontrener · Sistem dizajna</title>
+  <link rel="stylesheet" href="/src/fonts.css">
+  <link rel="stylesheet" href="../tokens/colors_and_type.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--papir); color: var(--mastilo); font: 1rem/1.55 var(--font-tekst); }
+    main { width: min(100% - 2rem, 67rem); margin-inline: auto; padding-block: clamp(2rem, 6vw, 4.5rem); }
+    h1, h2 { font: 400 1.25rem/1.15 var(--font-naslov); }
+    h1 { margin: 0 0 .5rem; font-size: clamp(1.55rem, 6vw, 4.25rem); overflow-wrap: anywhere; }
+    p { margin-block: .5rem; }
+    header > p { color: var(--zeleno-mastilo); }
+    section { margin-block: 2rem; padding-block-start: 1rem; border-top: 1px solid var(--linija); }
+    .polja { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 1rem; padding: 0; list-style: none; }
+    .uzorak { display: block; height: 5rem; margin-block-end: .5rem; border-radius: var(--radijus); border: 1px solid var(--linija); }
+    .naslov { font: 400 clamp(1.25rem, 3vw, 2.25rem)/1.15 var(--font-naslov); }
+    code { color: var(--zeleno-mastilo); }
+    form { display: grid; max-width: 28rem; gap: .625rem; }
+    label { font-weight: 700; }
+    input, button { min-height: 44px; border: 1px solid var(--linija); border-radius: var(--radijus); font: inherit; }
+    input { width: 100%; padding-inline: .75rem; background: var(--belo); color: var(--mastilo); }
+    button { padding-inline: 1rem; border-color: var(--zelena); background: var(--zelena); color: var(--belo); cursor: pointer; }
+    button[type="reset"] { background: transparent; color: var(--zelena); }
+    :focus-visible { outline: 3px solid var(--signal); outline-offset: 3px; }
+    .akcije { display: flex; flex-wrap: wrap; gap: .5rem; }
+    output { min-height: 1.55em; color: var(--zeleno-mastilo); }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Maratontrener</h1>
+      <p>Sistem dizajna za planiranje trke i vođenje dnevnika treninga.</p>
+    </header>
+    <section aria-labelledby="boje">
+      <h2 id="boje">Boje</h2>
+      <ul class="polja">
+        <li><span class="uzorak" style="background:var(--papir)"></span>Pozadina<br><code>#F5F3E9</code></li>
+        <li><span class="uzorak" style="background:var(--belo)"></span>Površina<br><code>#FFFDF6</code></li>
+        <li><span class="uzorak" style="background:var(--mastilo)"></span>Tekst<br><code>#172621</code></li>
+        <li><span class="uzorak" style="background:var(--zeleno-mastilo)"></span>Prateći tekst<br><code>#365449</code></li>
+        <li><span class="uzorak" style="background:var(--zelena)"></span>Glavna akcija<br><code>#245944</code></li>
+        <li><span class="uzorak" style="background:var(--signal)"></span>Pažnja<br><code>#A33627</code></li>
+        <li><span class="uzorak" style="background:var(--bledozelena)"></span>Istaknuti panel<br><code>#DCE8DB</code></li>
+        <li><span class="uzorak" style="background:var(--linija)"></span>Linija<br><code>#B6C5B7</code></li>
+      </ul>
+    </section>
+    <section aria-labelledby="tipografija">
+      <h2 id="tipografija">Tipografija</h2>
+      <p class="naslov">Trči svojim tempom.</p>
+      <p><strong>Archivo Black</strong> za naslove. <strong>Instrument Sans</strong> za tekst i obrasce.</p>
+    </section>
+    <section aria-labelledby="kontrole">
+      <h2 id="kontrole">Kontrole</h2>
+      <form>
+        <label for="ime-plana">Ime plana</label>
+        <input id="ime-plana" name="ime" value="Prvi maraton" maxlength="60" required>
+        <div class="akcije">
+          <button type="submit">Sačuvaj primer</button>
+          <button type="reset">Vrati početnu vrednost</button>
+        </div>
+        <output aria-live="polite"></output>
+      </form>
+    </section>
+  </main>
+  <script>
+    const form = document.querySelector('form');
+    const output = form.querySelector('output');
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      output.textContent = 'Ime u pregledu: ' + new FormData(form).get('ime');
+    });
+    form.addEventListener('reset', () => { output.textContent = ''; });
+  </script>
+</body>
+</html>

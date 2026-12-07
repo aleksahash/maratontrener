@@ -1,0 +1,139 @@
+.trkacki-alati {
+  width: min(100%, 76rem);
+  margin-inline: auto;
+  padding: clamp(1.5rem, 4vw, 4rem) clamp(1rem, 4vw, 3.5rem) 4rem;
+  color: var(--mastilo, #172621);
+}
+
+.trkacki-alati .alat-zaglavlje h1 {
+  margin: 0;
+  font-size: clamp(2.3rem, 6vw, 4.5rem);
+  line-height: 1.02;
+  letter-spacing: -.035em;
+}
+
+.trkacki-alati p {
+  max-width: 65ch;
+  margin-block: .75rem 0;
+}
+
+.trkacki-alati .alat-navigacija {
+  display: flex;
+  gap: clamp(.5rem, 3vw, 2.25rem);
+  margin-block: 2rem;
+  border-bottom: 1px solid var(--linija, #adb8aa);
+}
+
+.trkacki-alati .alat-navigacija button {
+  padding: .8rem .35rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--mastilo, #172621);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.trkacki-alati .alat-navigacija button:hover,
+.trkacki-alati .alat-navigacija button[aria-selected="true"] {
+  border-bottom-color: var(--zelena, #245944);
+  color: var(--zelena, #245944);
+}
+
+.trkacki-alati .alat-mreza {
+  display: grid;
+  grid-template-columns: minmax(15rem, .75fr) minmax(0, 1.25fr);
+  align-items: start;
+  gap: clamp(1.25rem, 4vw, 4rem);
+}
+
+.trkacki-alati .alat-unosi {
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid var(--linija, #adb8aa);
+  border-radius: 12px;
+  background: var(--papir, #f5f3e9);
+}
+
+.trkacki-alati h2 {
+  margin: 0;
+  font-size: clamp(1.3rem, 3vw, 1.85rem);
+  line-height: 1.15;
+}
+
+.trkacki-alati fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.trkacki-alati label {
+  display: grid;
+  gap: .3rem;
+  margin-block-start: 1rem;
+  font-weight: 650;
+}
+
+.trkacki-alati input,
+.trkacki-alati select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: .55rem .65rem;
+  border: 1px solid var(--zelena, #245944);
+  border-radius: .35rem;
+  background: #fffdf6;
+  color: var(--mastilo, #172621);
+  font: inherit;
+  font-weight: 500;
+}
+
+.trkacki-alati :is(button, input, select):focus-visible {
+  outline: 2px solid var(--zelena, #245944);
+  outline-offset: 3px;
+}
+
+.trkacki-alati small { font-weight: 400; }
+.trkacki-alati .dugme { margin-block-start: 1.25rem; }
+.trkacki-alati .alat-greska { color: var(--signal, #a33627); }
+
+.trkacki-alati .alat-tempo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem 1.6rem;
+  margin-block-start: 1rem;
+  padding: .7rem .9rem;
+  border-radius: .35rem;
+  background: var(--bledozelena, #dce8db);
+  color: var(--zelena, #245944);
+  font-variant-numeric: tabular-nums;
+}
+
+.trkacki-alati .alat-tempo strong {
+  margin-inline-end: .35rem;
+  font-size: clamp(1.35rem, 4vw, 1.85rem);
+}
+
+.trkacki-alati .alat-tabela {
+  width: 100%;
+  margin-block-start: 1rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.trkacki-alati .alat-tabela :is(th, td) {
+  padding: .55rem .4rem;
+  border-bottom: 1px solid var(--linija, #adb8aa);
+}
+
+.trkacki-alati .alat-tabela :is(th, td):first-child { text-align: left; }
+.trkacki-alati .alat-tabela tbody th { font-weight: 500; }
+.trkacki-alati .alat-tabela .alat-cilj { background: var(--bledozelena, #dce8db); }
+.trkacki-alati .alat-cilj :is(th, td) { font-weight: 700; }
+
+@media (max-width: 45rem) {
+  .trkacki-alati .alat-mreza { grid-template-columns: minmax(0, 1fr); }
+}

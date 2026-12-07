@@ -1,28 +1,50 @@
 import { randomUUID } from 'node:crypto';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-for (const width of [375, 1280]) {
-  test('Navigacija, obrazac i pristupačnost na širini ' + width, async ({ page }) => {
+async function proveriStranicu(page: Page, oznaka: string) {
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  expect.soft(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), oznaka + ' horizontalni preliv').toBe(true);
+  const izvestaj = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect.soft(izvestaj.violations.map(prekrsaj => ({
+    pravilo: prekrsaj.id,
+    elementi: prekrsaj.nodes.map(cvor => cvor.target),
+  })), oznaka).toEqual([]);
+}
+
+for (const [naziv, width] of [['telefon', 375], ['tablet', 768], ['desktop', 1440]] as const) {
+  test('Navigacija i pristupačnost na uređaju ' + naziv, async ({ page }) => {
+    test.setTimeout(90_000);
     await page.setViewportSize({ width, height: 900 });
-    await page.route('https://api.open-meteo.com/**', route => route.abort());
-    const registered = await page.request.post('/api/profil', { data: {
-      radnja: 'registracija', korisnicko_ime: 'axe-' + randomUUID().slice(0, 18), lozinka: randomUUID(),
-    } });
-    expect(registered.ok()).toBe(true);
-    for (const [path, title] of [['/', 'Početna'], ['/dashboard', 'Pregled'], ['/novi-plan', 'Novi plan'], ['/moj-plan', 'Moj plan'], ['/dokumenti', 'Dokumenti'], ['/tempo', 'Kalkulator tempa']]) {
-      await page.goto(path);
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      await expect(page).toHaveTitle(new RegExp(title));
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const report = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
-      expect(report.violations).toEqual([]);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+
+    for (const putanja of ['/', '/prijava', '/tempo']) {
+      await page.goto(putanja);
+      if (putanja === '/prijava') await expect(page.getByLabel('Adresa e-pošte')).toBeVisible();
+      await proveriStranicu(page, putanja);
     }
+
+    const profil = await page.request.post('/api/profil', { data: {
+      radnja: 'registracija', ime: 'Axe test', email: randomUUID() + '@primer.rs', lozinka: randomUUID(),
+    } });
+    expect(profil.ok()).toBe(true);
+
+    for (const [putanja, naslov] of [
+      ['/dashboard', 'Zdravo, Axe test.'], ['/novi-plan', 'Novi plan treninga'], ['/moj-plan', 'Moj plan'],
+      ['/dokumenti', 'Beležnica'], ['/dnevnik#oporavak', 'Dnevnik'], ['/tempo', 'Trkački alati'],
+    ]) {
+      await page.goto(putanja);
+      await expect(page.getByRole('heading', { name: naslov, level: 1 })).toBeVisible();
+      if (putanja === '/dnevnik#oporavak') await expect(page.getByLabel('Sati sna')).toBeVisible();
+      if (putanja === '/tempo') {
+        await page.getByRole('tab', { name: 'Plan okrepe' }).click();
+        await expect(page.getByRole('button', { name: 'Sačuvaj plan okrepe' })).toBeEnabled();
+      }
+      await proveriStranicu(page, putanja);
+    }
+
     await page.goto('/novi-plan');
-    await page.getByRole('button', { name: 'Napravi plan' }).click();
+    await page.getByRole('button', { name: 'Napravi plan', exact: true }).click();
     await expect(page.getByRole('alert')).toBeFocused();
-    await page.goto('/nalog');
-    await expect(page).toHaveURL(/\/prijava$/);
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   });
 }

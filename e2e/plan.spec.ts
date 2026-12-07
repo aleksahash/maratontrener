@@ -3,14 +3,16 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { addDays, DAYS, today, weekday } from '../shared/logic.js';
 
-test('registracija, plan, dnevnik i ponovna prijava', async ({ page }) => {
-  const username = 'trener-' + randomUUID().slice(0, 18);
+test('trkač pravi plan, beleži rezultat i prilagođava buduće treninge', async ({ page }) => {
+  const email = 'trener-' + randomUUID().slice(0, 18) + '@primer.rs';
   const password = randomUUID();
   await page.goto('/prijava');
   await page.getByRole('button', { name: 'Registracija' }).click();
-  await page.locator('form input[name="korisnicko_ime"]').fill(username);
-  await page.locator('form input[name="lozinka"]').fill(password);
-  await page.getByRole('button', { name: 'Kreiraj nalog' }).click();
+  await page.getByLabel('Ime', { exact: true }).fill('Trkač');
+  await page.getByLabel('Adresa e-pošte').fill(email);
+  await page.getByLabel('Lozinka', { exact: true }).fill(password);
+  await page.getByLabel('Potvrdi lozinku').fill(password);
+  await page.getByRole('button', { name: 'Napravi nalog' }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
   await page.goto('/moj-plan');
   await page.getByRole('link', { name: 'Napravi novi plan' }).click();
@@ -21,56 +23,65 @@ test('registracija, plan, dnevnik i ponovna prijava', async ({ page }) => {
   await page.getByLabel('Distanca trke').selectOption('5');
   await page.getByLabel('Trenutni nivo').selectOption('pocetni');
   await page.getByLabel('Trenutni tempo').fill('7');
+  await expect(page.getByText('35:00', { exact: true })).toBeVisible();
   await page.getByLabel('Koliko kilometara').fill('4');
   for (const day of days) await page.getByRole('checkbox', { name: DAYS[day], exact: true }).check();
   await page.getByLabel('Dan za duže trčanje').selectOption(String(days[2]));
   await page.getByRole('button', { name: 'Napravi plan' }).click();
   await expect(page).toHaveURL(/\/moj-plan\?id=\d+$/);
-  await expect(page.getByText('0/30', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Nedelja 1' })).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
-  await page.getByRole('button', { name: 'Unesi rezultat' }).click();
-  const activity = page.getByRole('dialog', { name: 'Lagano trčanje' });
-  await expect(activity).toBeVisible();
+  const danas = page.locator('li[data-danas="true"]');
+  await danas.getByRole('button', { name: /Lagano trčanje/ }).click();
+  const detalji = page.getByRole('region', { name: 'Lagano trčanje' });
+  await expect(detalji).toBeVisible();
+  await expect(detalji.getByText(/Intenzitet: lagano/)).toBeVisible();
+  await detalji.getByLabel('Pređena kilometraža').fill('3.5');
+  await detalji.getByLabel('Trajanje').fill('24');
+  await detalji.getByLabel('Osećaj napora').fill('6');
+  await detalji.getByRole('button', { name: 'Unesi rezultat' }).click();
+  await expect(danas.getByText('Evidentirano · 3,5 km / 24 min')).toBeVisible();
+
+  await danas.getByRole('button', { name: /Lagano trčanje/ }).click();
+  await expect(detalji.getByLabel('Osećaj napora')).toHaveValue('6');
+  await detalji.getByRole('button', { name: 'Označi kao propušteno' }).click();
+  await expect(danas.getByText('Propušteno')).toBeVisible();
+  await page.getByRole('button', { name: 'Istorija', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Istorija treninga' }).getByText('Propušteno')).toBeVisible();
+
+  const buduci = page.locator('li').filter({ has: page.locator('time[datetime="' + addDays(start, 2) + '"]') });
+  await buduci.getByRole('button', { name: /Lagano trčanje/ }).click();
+  await detalji.getByRole('button', { name: 'Pomeri trening' }).click();
+  await detalji.getByLabel('Novi datum').fill(addDays(start, 3));
+  await detalji.getByRole('button', { name: 'Potvrdi pomeranje' }).click();
+  await expect(buduci.getByText('Odmor')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Prilagodi plan' }).click();
+  const izmene = page.getByRole('region', { name: 'Prilagodi plan' });
+  await izmene.getByLabel('Ciljni tempo').fill('8');
+  await izmene.getByRole('button', { name: 'Pregledaj izmene' }).click();
+  await izmene.getByRole('button', { name: 'Potvrdi izmene' }).click();
+  const pomereni = page.locator('li').filter({ has: page.locator('time[datetime="' + addDays(start, 3) + '"]') });
+  await pomereni.getByRole('button', { name: /Lagano trčanje/ }).click();
+  await expect(detalji.getByText(/9:00 min\/km/)).toBeVisible();
+  await page.getByRole('button', { name: 'Mesec', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Mesec', exact: true })).toHaveAttribute('aria-pressed', 'true');
+
+  const oporavak = await page.request.put('/api/dnevnik/oporavak', {
+    data: { datum: start, san: 5, zamor: 8, osecaj: 3 },
+  });
+  expect(oporavak.ok()).toBe(true);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Razmotri dan odmora' })).toBeVisible();
+  await page.getByRole('button', { name: 'Otvori prilagođavanje plana' }).click();
+  await izmene.getByRole('button', { name: 'Predloži dan odmora' }).click();
+  await expect(izmene.getByText(/biće zamenjen odmorom/)).toBeVisible();
+  await izmene.getByRole('button', { name: 'Potvrdi odmor' }).click();
+  await expect(pomereni.getByText('Odmor')).toBeVisible();
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.getByRole('button', { name: 'Mesec', exact: true }).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await activity.getByLabel('Pređena kilometraža').fill('3.5');
-  await activity.getByLabel('Trajanje').fill('24');
-  await activity.getByRole('button', { name: 'Sačuvaj aktivnost' }).click();
-  await expect(page.getByText('Evidentirano · 3,5 km / 24 min')).toBeVisible();
-  await expect(page.getByText('10 XP', { exact: true })).toBeVisible();
-  await expect(page.getByText('1/30', { exact: true })).toBeVisible();
-
-  await page.getByRole('button', { name: 'Uredi zapis' }).click();
-  await activity.getByLabel('Vrsta aktivnosti').selectOption('cucnjevi');
-  await expect(activity.getByLabel('Pređena kilometraža')).toBeHidden();
-  await activity.getByLabel('Trajanje').fill('12');
-  await activity.getByRole('button', { name: 'Sačuvaj aktivnost' }).click();
-  await expect(page.getByText('Evidentirano · Čučnjevi / 12 min')).toBeVisible();
-  await expect(page.getByText('0 km', { exact: true })).toBeVisible();
-
-  await page.getByRole('button', { name: 'Uredi zapis' }).click();
-  page.once('dialog', dialog => dialog.accept());
-  await activity.getByRole('button', { name: 'Obriši zapis' }).click();
-  await expect(page.getByRole('button', { name: 'Unesi rezultat' })).toBeVisible();
-  await expect(page.getByText('0 XP', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Uredi ime plana' }).click();
-  const rename = page.getByRole('dialog', { name: 'Uredi plan' });
-  await rename.getByLabel('Ime ili nadimak').fill('Moja prva trka');
-  await rename.getByRole('button', { name: 'Sačuvaj', exact: true }).click();
-  const selected = page.getByLabel('Izaberi sačuvani plan').locator('option:checked');
-  await expect(selected).toHaveText('Moja prva trka · 5 km');
-
-  await page.getByRole('link', { name: username }).click();
-  await page.getByRole('button', { name: 'Odjavi se' }).click();
-  await expect(page).toHaveURL(/\/$/);
-  await page.goto('/prijava');
-  await page.locator('form input[name="korisnicko_ime"]').fill(username);
-  await page.locator('form input[name="lozinka"]').fill(password);
-  await page.getByRole('button', { name: 'Prijavi se' }).click();
-  await expect(page).toHaveURL(/\/dashboard$/);
-  await page.goto('/moj-plan');
-  await expect(selected).toHaveText('Moja prva trka · 5 km');
-  page.once('dialog', dialog => dialog.accept());
-  await page.getByRole('button', { name: 'Obriši plan' }).click();
-  await expect(page.getByText('Još nemaš sačuvan plan.')).toBeVisible();
 });
