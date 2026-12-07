@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen, Copy, FolderOpen } from 'lucide-react';
+import { BookOpen, ChevronLeft, ChevronRight, Copy, FolderOpen } from 'lucide-react';
+import type { PDFDocumentLoadingTask, PDFDocumentProxy, RenderTask } from 'pdfjs-dist';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import './beleznica.css';
 
 type LokalniDokument = { name: string; bytes: ArrayBuffer };
-type Pregled = { dokument: LokalniDokument; format: 'md' | 'docx'; tekst: string };
-const podrzan = /\.(md|markdown|docx)$/i;
+type Pregled = { dokument: LokalniDokument; format: 'md' | 'docx'; tekst: string }
+  | { dokument: LokalniDokument; format: 'pdf'; pdf: PDFDocumentProxy; zadatak: PDFDocumentLoadingTask };
+const podrzan = /\.(md|markdown|docx|pdf)$/i;
+const najvecaDatoteka = 20 * 1024 * 1024;
 
 export function storedDocument(promena?: LokalniDokument | null): Promise<LokalniDokument | undefined> {
   return new Promise((resolve, reject) => {
@@ -23,7 +26,8 @@ export function storedDocument(promena?: LokalniDokument | null): Promise<Lokaln
         citanje.onsuccess = () => {
           const dokument = citanje.result;
           if (typeof dokument?.name === 'string' && podrzan.test(dokument.name)
-            && Object.prototype.toString.call(dokument.bytes) === '[object ArrayBuffer]') sacuvan = dokument;
+            && Object.prototype.toString.call(dokument.bytes) === '[object ArrayBuffer]'
+            && dokument.bytes.byteLength > 0 && dokument.bytes.byteLength <= najvecaDatoteka) sacuvan = dokument;
           else if (dokument !== undefined) dokumenti.delete('poslednji');
         };
       } else if (promena === null) dokumenti.delete('poslednji');
@@ -35,12 +39,78 @@ export function storedDocument(promena?: LokalniDokument | null): Promise<Lokaln
 }
 
 async function sadrzaj(dokument: LokalniDokument): Promise<Pregled> {
+  if (/\.pdf$/i.test(dokument.name)) {
+    const pdfjs = await import('pdfjs-dist');
+    const { default: radnik } = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
+    pdfjs.GlobalWorkerOptions.workerSrc = radnik;
+    const zadatak = pdfjs.getDocument({ data: dokument.bytes.slice(0) });
+    try {
+      const pdf = await zadatak.promise;
+      return { dokument, format: 'pdf', pdf, zadatak };
+    } catch (greska) {
+      void zadatak.destroy();
+      throw greska;
+    }
+  }
   if (!/\.docx$/i.test(dokument.name)) {
     return { dokument, format: 'md', tekst: new TextDecoder().decode(dokument.bytes) };
   }
   const { default: mammoth } = await import('mammoth/mammoth.browser.min.js');
   const rezultat = await mammoth.extractRawText({ arrayBuffer: dokument.bytes });
   return { dokument, format: 'docx', tekst: rezultat.value };
+}
+
+function PdfStrana({ pdf, zadatak }: { pdf: PDFDocumentProxy; zadatak: PDFDocumentLoadingTask }) {
+  const [strana, postaviStranu] = useState(1);
+  const [tekst, postaviTekst] = useState('');
+  const [greska, postaviGresku] = useState('');
+  const [poruka, postaviPoruku] = useState('');
+  const platno = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => () => { void zadatak.destroy(); }, [zadatak]);
+  useEffect(() => {
+    let aktivno = true;
+    let crtanje: RenderTask | undefined;
+    postaviTekst('');
+    postaviGresku('');
+    postaviPoruku('');
+    async function nacrtaj() {
+      const stranica = await pdf.getPage(strana);
+      if (!aktivno || !platno.current) return;
+      const osnovni = stranica.getViewport({ scale: 1 });
+      const prikaz = stranica.getViewport({ scale: Math.min(2, 1800 / Math.max(osnovni.width, osnovni.height)) });
+      platno.current.width = Math.ceil(prikaz.width);
+      platno.current.height = Math.ceil(prikaz.height);
+      crtanje = stranica.render({ canvas: platno.current, viewport: prikaz });
+      await crtanje.promise;
+      const sadrzajStrane = await stranica.getTextContent();
+      if (aktivno) postaviTekst(sadrzajStrane.items.map(stavka => 'str' in stavka ? stavka.str : '').join(' '));
+    }
+    void nacrtaj().catch(() => { if (aktivno) postaviGresku('Ova PDF strana ne može da se prikaže.'); });
+    return () => { aktivno = false; crtanje?.cancel(); };
+  }, [pdf, strana]);
+
+  async function kopiraj() {
+    try {
+      await navigator.clipboard.writeText(tekst);
+      postaviPoruku('Tekst strane je kopiran.');
+    } catch { postaviPoruku('Kopiranje nije dostupno. Možeš označiti tekst i kopirati ga ručno.'); }
+  }
+
+  return <div className="beleznica-pdf">
+    <div className="beleznica-pdf-komande">
+      <button className="dugme-sporedno" type="button" disabled={strana === 1} onClick={() => postaviStranu(broj => broj - 1)} aria-label="Prethodna strana"><ChevronLeft size={18} /> Prethodna</button>
+      <span aria-live="polite">Strana {strana} od {pdf.numPages}</span>
+      <button className="dugme-sporedno" type="button" disabled={strana === pdf.numPages} onClick={() => postaviStranu(broj => broj + 1)} aria-label="Sledeća strana">Sledeća <ChevronRight size={18} /></button>
+    </div>
+    {greska && <p className="beleznica-greska" role="alert">{greska}</p>}
+    <canvas ref={platno} role="img" aria-label={`PDF strana ${strana}`} hidden={Boolean(greska)} />
+    {tekst && <div className="beleznica-pdf-tekst">
+      <button className="dugme-sporedno" type="button" onClick={() => void kopiraj()}><Copy size={17} aria-hidden="true" /> Kopiraj tekst strane</button>
+      <details><summary>Pročitaj tekst strane</summary><p>{tekst}</p></details>
+    </div>}
+    {poruka && <p role="status">{poruka}</p>}
+  </div>;
 }
 
 function procitajDatoteku(datoteka: File) {
@@ -66,6 +136,7 @@ export default function Beleznica() {
     try {
       const prosirenPregled = await sadrzaj(dokument);
       if (redniBroj === zahtev.current) postaviPregled(prosirenPregled);
+      else if (prosirenPregled.format === 'pdf') void prosirenPregled.zadatak.destroy();
     } catch {
       if (redniBroj === zahtev.current) postaviGresku('Dokument ne može da se pročita. Proveri da li je ispravan i otključan.');
     } finally {
@@ -94,7 +165,12 @@ export default function Beleznica() {
     postaviGresku('');
     if (!podrzan.test(datoteka.name)) {
       postaviUcitavanje(false);
-      postaviGresku('Izaberi Markdown ili DOCX dokument.');
+      postaviGresku('Izaberi Markdown, DOCX ili PDF dokument.');
+      return;
+    }
+    if (datoteka.size > najvecaDatoteka) {
+      postaviUcitavanje(false);
+      postaviGresku('Datoteka je prevelika. Najveća dozvoljena veličina je 20 MB.');
       return;
     }
     postaviUcitavanje(true);
@@ -122,7 +198,7 @@ export default function Beleznica() {
   }
 
   async function kopiraj() {
-    if (!pregled?.tekst) return;
+    if (!pregled || pregled.format === 'pdf' || !pregled.tekst) return;
     const redniBroj = zahtev.current;
     try {
       await navigator.clipboard.writeText(pregled.tekst);
@@ -144,11 +220,11 @@ export default function Beleznica() {
       }}>
         <FolderOpen size={24} aria-hidden="true" />
         <span>Otvori dokument</span>
-        <input type="file" aria-label="Otvori dokument" accept=".docx,.md,.markdown" onChange={dogadjaj => {
+        <input type="file" aria-label="Otvori dokument" accept=".docx,.md,.markdown,.pdf" onChange={dogadjaj => {
           void otvori(dogadjaj.currentTarget.files?.[0]);
           dogadjaj.currentTarget.value = '';
         }} />
-        <small>Izaberi ili prevuci Markdown ili DOCX datoteku.</small>
+        <small>Izaberi ili prevuci Markdown, DOCX ili PDF datoteku do 20 MB.</small>
       </label>
       <div className="beleznica-memorija">
         {zapamcen ? <>
@@ -179,12 +255,12 @@ export default function Beleznica() {
           {pregled.dokument !== zapamcen && <button className="dugme" type="button" disabled={cuvanje} onClick={() => void zapamti(pregled.dokument)}>
             {zapamcen ? 'Zameni zapamćeni dokument' : 'Zapamti dokument na uređaju'}
           </button>}
-          <button className="dugme-sporedno" type="button" disabled={!pregled.tekst} onClick={() => void kopiraj()}>
+          {pregled.format !== 'pdf' && <button className="dugme-sporedno" type="button" disabled={!pregled.tekst} onClick={() => void kopiraj()}>
             <Copy size={17} aria-hidden="true" /> Kopiraj tekst
-          </button>
+          </button>}
         </div>
         <p className="beleznica-poruka" role="status">{poruka}</p>
-        {pregled.format === 'md' ? <div className="beleznica-markdown">
+        {pregled.format === 'pdf' ? <PdfStrana pdf={pregled.pdf} zadatak={pregled.zadatak} /> : pregled.format === 'md' ? <div className="beleznica-markdown">
           <Markdown remarkPlugins={[remarkGfm]} components={{
             img: ({ alt }) => alt ? <span>{alt}</span> : null,
             input: ({ node: _node, ...props }) => <input {...props} aria-label={props.checked ? 'Završeno' : 'Nije završeno'} />,

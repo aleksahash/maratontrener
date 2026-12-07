@@ -33,14 +33,14 @@ it('renders GFM locally and restores only documents explicitly remembered', asyn
   expect(screen.queryByText('tempo.md')).toBeNull();
 });
 
-it('extracts real DOCX text and reports unreadable and unsupported files', async () => {
+it('čita pravi DOCX i prijavljuje oštećene datoteke', async () => {
   render(<Documents />);
   select('oporavak.docx', Uint8Array.from(readFileSync('test/fixtures/oporavak.docx')).buffer);
   expect(await screen.findByText('Lagano trcanje posle odmora.')).toBeTruthy();
   select('ostecen.docx', 'broken');
   expect((await screen.findByRole('alert')).textContent).toContain('ne može da se pročita');
   select('vezbe.pdf', '%PDF-1.4');
-  expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'Izaberi Markdown ili DOCX dokument.');
+  expect((await screen.findByRole('alert')).textContent).toContain('ne može da se pročita');
 });
 
 it('clears an unsupported document saved by an older version', async () => {

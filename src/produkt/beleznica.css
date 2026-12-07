@@ -122,6 +122,15 @@
 .beleznica .beleznica-markdown pre { overflow: auto; background: var(--papir, #f5f3e9); padding: .8rem; }
 .beleznica .beleznica-markdown a { color: var(--zelena, #245944); text-decoration: underline; }
 
+.beleznica .beleznica-pdf { display: grid; gap: 1rem; min-width: 0; margin-block-start: 1.25rem; }
+.beleznica .beleznica-pdf-komande { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1rem; }
+.beleznica .beleznica-pdf-komande span { font-weight: 700; font-variant-numeric: tabular-nums; }
+.beleznica .beleznica-pdf canvas { display: block; max-width: 100%; height: auto; background: white; box-shadow: 0 3px 18px #17262120; }
+.beleznica .beleznica-pdf-tekst { display: grid; justify-items: start; gap: .75rem; }
+.beleznica .beleznica-pdf-tekst details { width: 100%; max-width: 72ch; }
+.beleznica .beleznica-pdf-tekst summary { cursor: pointer; font-weight: 700; }
+.beleznica .beleznica-pdf-tekst p { margin-block-start: .75rem; white-space: pre-wrap; }
+
 @media (max-width: 43rem) {
   .beleznica .beleznica-datoteke { grid-template-columns: minmax(0, 1fr); }
   .beleznica .beleznica-memorija { padding-inline-start: 0; }
