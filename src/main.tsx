@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'rea
 import { createRoot } from 'react-dom/client';
 import { Activity, ArrowRight, ArrowUpRight, CalendarRange, CloudSun, FileText, Gauge, House, ListChecks, Moon, Plus, Sun, UserRound } from 'lucide-react';
 import { api, message } from './api.js';
+import { PUTANJE } from '../shared/putanje.js';
 import { Naslovna } from './produkt/Naslovna.js';
 import { Ulaz, type Profil } from './produkt/Ulaz.js';
 import './fonts.css';
@@ -37,30 +38,30 @@ const Beleznica = lazy(() => import('./produkt/Beleznica.js'));
 const Vreme = lazy(() => import('./produkt/Vreme.js').then(modul => ({ default: modul.Vreme })));
 
 const radne = [
-  ['/dashboard', 'Pregled', House],
-  ['/moj-plan', 'Plan treninga', CalendarRange],
-  ['/dnevnik', 'Dnevnik', ListChecks],
-  ['/vreme', 'Vreme za trčanje', CloudSun],
-  ['/tempo', 'Alati', Gauge],
-  ['/dokumenti', 'Dokumenti', FileText],
+  [PUTANJE.pregled, 'Pregled', House],
+  [PUTANJE.plan, 'Plan treninga', CalendarRange],
+  [PUTANJE.dnevnik, 'Dnevnik', ListChecks],
+  [PUTANJE.vreme, 'Vreme za trčanje', CloudSun],
+  [PUTANJE.alati, 'Alati', Gauge],
+  [PUTANJE.dokumenti, 'Dokumenti', FileText],
 ] as const;
-const javne = [['/', 'Početna'], ['/tempo', 'Alati'], ['/prijava', 'Prijava']] as const;
-const putanja = location.pathname === '/pregled' ? '/dashboard' : location.pathname.replace(/\/$/u, '') || '/';
-const zasticena = radne.some(([url]) => url === putanja && url !== '/tempo') || putanja === '/novi-plan';
-const oznaka = [...radne, ...javne, ['/novi-plan', 'Novi plan']].find(([url]) => url === putanja)?.[1];
-const prijava = (url: string) => '/prijava?' + new URLSearchParams({ povratak: url });
+const javne = [[PUTANJE.pocetna, 'Početna'], [PUTANJE.alati, 'Alati'], [PUTANJE.prijava, 'Prijava']] as const;
+const putanja = location.pathname === PUTANJE.stariPregled ? PUTANJE.pregled : location.pathname.replace(/\/$/u, '') || PUTANJE.pocetna;
+const zasticena = radne.some(([url]) => url === putanja && url !== PUTANJE.alati) || putanja === PUTANJE.noviPlan;
+const oznaka = [...radne, ...javne, [PUTANJE.noviPlan, 'Novi plan']].find(([url]) => url === putanja)?.[1];
+const prijava = (url: string) => PUTANJE.prijava + '?' + new URLSearchParams({ povratak: url });
 
 function odrediste() {
   const url = new URLSearchParams(location.search).get('povratak');
-  if (!url) return '/dashboard';
+  if (!url) return PUTANJE.pregled;
   try {
     const cilj = new URL(url, location.origin);
     if (cilj.origin === location.origin &&
-        (radne.some(([radna]) => radna === cilj.pathname) || cilj.pathname === '/novi-plan')) {
+        (radne.some(([radna]) => radna === cilj.pathname) || cilj.pathname === PUTANJE.noviPlan)) {
       return cilj.pathname + cilj.search;
     }
   } catch { /* Neispravna povratna adresa vodi na pregled. */ }
-  return '/dashboard';
+  return PUTANJE.pregled;
 }
 
 function Znak() {
@@ -170,7 +171,7 @@ function App() {
   }, [pokusaj]);
 
   const prijavljen = Boolean(stanje.profil?.korisnicko_ime);
-  const radniDeo = zasticena || (putanja === '/tempo' && prijavljen);
+  const radniDeo = zasticena || (putanja === PUTANJE.alati && prijavljen);
   useEffect(() => {
     const navigacija = radnaNavigacija.current;
     if (!radniDeo || !navigacija || window.innerWidth > 800) return;
@@ -184,22 +185,22 @@ function App() {
       : <p role="status">Proveravamo nalog…</p>;
   } else {
     switch (putanja) {
-      case '/': sadrzaj = <Naslovna prijavljen={prijavljen} />; break;
-      case '/prijava': sadrzaj = <Ulaz {...stanje} povratak={odrediste()} />; break;
-      case '/dashboard': sadrzaj = <Pregled ime={stanje.profil?.ime ?? stanje.profil?.korisnicko_ime ?? ''} />; break;
-      case '/moj-plan': sadrzaj = <Raspored />; break;
-      case '/novi-plan': sadrzaj = <NoviPlan />; break;
-      case '/dnevnik': sadrzaj = <Dnevnik />; break;
-      case '/vreme': sadrzaj = <Vreme />; break;
-      case '/tempo': sadrzaj = stanje.ucitavanje
+      case PUTANJE.pocetna: sadrzaj = <Naslovna prijavljen={prijavljen} />; break;
+      case PUTANJE.prijava: sadrzaj = <Ulaz {...stanje} povratak={odrediste()} />; break;
+      case PUTANJE.pregled: sadrzaj = <Pregled ime={stanje.profil?.ime ?? stanje.profil?.korisnicko_ime ?? ''} />; break;
+      case PUTANJE.plan: sadrzaj = <Raspored />; break;
+      case PUTANJE.noviPlan: sadrzaj = <NoviPlan />; break;
+      case PUTANJE.dnevnik: sadrzaj = <Dnevnik />; break;
+      case PUTANJE.vreme: sadrzaj = <Vreme />; break;
+      case PUTANJE.alati: sadrzaj = stanje.ucitavanje
         ? <p role="status">Učitavamo trkačke alate…</p>
         : <Alati prijavljen={prijavljen} />; break;
-      case '/dokumenti': sadrzaj = <Beleznica />; break;
+      case PUTANJE.dokumenti: sadrzaj = <Beleznica />; break;
       default: sadrzaj = <section className="omotac prazno"><h1>Stranica nije pronađena</h1>
         <a className="dugme" href="/">Vrati se na početnu</a></section>;
     }
   }
-  const glavno = <main id="sadrzaj" tabIndex={-1} className={radniDeo ? 'radni-sadrzaj' : putanja === '/tempo' ? 'omotac javni-alati' : undefined}>
+  const glavno = <main id="sadrzaj" tabIndex={-1} className={radniDeo ? 'radni-sadrzaj' : putanja === PUTANJE.alati ? 'omotac javni-alati' : undefined}>
     <Suspense fallback={<p role="status">Učitavamo stranicu…</p>}>{sadrzaj}</Suspense>
   </main>;
 

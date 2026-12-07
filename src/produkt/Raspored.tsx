@@ -6,13 +6,14 @@ import { addDays, DAYS, daysBetween, formatDate, RACES, today, weekday } from '.
 import { opterecenje } from '../../shared/napredak.js';
 import { formatTime } from '../../shared/pace.js';
 import { Prognoza } from './Prognoza.js';
-import { ApiError, api, getPlan, km, listPlans, message, planUrl } from '../api.js';
+import { ApiError, api, km, message, planUrl } from '../api.js';
+import { statusTreninga, ucitajPlan } from './podaci.js';
 import './raspored.css';
 
 const dani = [1, 2, 3, 4, 5, 6, 0];
 const mesec = new Intl.DateTimeFormat('sr-Latn-RS', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 const nazivTrke = (distanca: number) => RACES[distanca]?.label ?? km(distanca) + ' km';
-const status = (trening: Training) => trening.zavrsen === 1 ? 'Evidentirano' : trening.zavrsen === 2 ? 'Propušteno' : trening.datum < today() ? 'Bez zapisa' : 'Planirano';
+const status = (trening: Training) => statusTreninga(trening, today());
 
 function terminMeseca(datum: string, razmak: number) {
   const vreme = new Date(datum);
@@ -48,9 +49,7 @@ export function Raspored() {
     let aktivno = true;
     async function ucitaj() {
       try {
-        const planovi = await listPlans();
-        const izabrani = planovi.find(plan => String(plan.id) === id) ?? planovi[0];
-        const sledeci = izabrani ? await getPlan(izabrani.id) : undefined;
+        const { planovi, plan: sledeci } = await ucitajPlan(Number(id));
         if (!aktivno) return;
         postaviSpisak(planovi);
         postaviPlan(sledeci);

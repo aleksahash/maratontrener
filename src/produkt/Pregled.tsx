@@ -5,7 +5,7 @@ import type { Plan, Training } from '../../shared/contracts.js';
 import { addDays, daysBetween, RACES, today } from '../../shared/logic.js';
 import { opterecenje, pocetakNedelje, uPeriodu, zbirKilometara } from '../../shared/napredak.js';
 import { Prognoza } from './Prognoza.js';
-import { datum, tempo, usePlanPodaci, vreme } from './podaci.js';
+import { datum, statusTreninga, tempo, usePlanPodaci, vreme } from './podaci.js';
 import './pregled.css';
 
 const oznakaDana = { day: 'numeric', month: 'short' } as const;
@@ -13,8 +13,7 @@ const punDatum = (dan: string) => {
   const tekst = datum(dan, { weekday: 'long', day: 'numeric', month: 'long' });
   return tekst.charAt(0).toLocaleUpperCase('sr-Latn-RS') + tekst.slice(1);
 };
-const statusTreninga = (trening: Training, danas: string) =>
-  trening.zavrsen === 1 ? 'Završen' : trening.zavrsen === 2 ? 'Propušten' : trening.datum < danas ? 'Bez zapisa' : 'Planiran';
+const statusPregleda = (trening: Training, danas: string) => statusTreninga(trening, danas, 'pregled');
 
 function Krugovi() {
   return <div className="pr-krugovi" aria-hidden="true">
@@ -115,7 +114,7 @@ function PlanPregled({ plan, danas }: { plan: Plan; danas: string }) {
         <Krugovi />
         <div className="pr-danas-vrh">
           <span><Activity size={18} aria-hidden="true" /> Današnji trening</span>
-          {treningDanas && <span className="pr-status">{statusTreninga(treningDanas, danas)}</span>}
+          {treningDanas && <span className="pr-status">{statusPregleda(treningDanas, danas)}</span>}
         </div>
         <h2>{treningDanas?.tip ?? 'Dan za odmor'}</h2>
         {treningDanas ? <StatistikaTreninga trening={treningDanas} /> : <p>U rasporedu nema treninga za danas.</p>}
@@ -150,7 +149,7 @@ function PlanPregled({ plan, danas }: { plan: Plan; danas: string }) {
         {dani.map(dan => {
           const zapisi = nedeljni.filter(t => t.datum === dan);
           const zapis = zapisi[0];
-          const status = zapisi.length > 1 ? zapisi.length + ' treninga' : zapis ? statusTreninga(zapis, danas) : 'Dan odmora';
+          const status = zapisi.length > 1 ? zapisi.length + ' treninga' : zapis ? statusPregleda(zapis, danas) : 'Dan odmora';
           const Ikona = !zapis ? CircleMinus : zapis.zavrsen === 1 ? Check : zapis.zavrsen === 2 ? CircleMinus : Footprints;
           return <button key={dan} type="button" aria-pressed={izabraniDan === dan}
             aria-current={dan === danas ? 'date' : undefined}
@@ -165,7 +164,7 @@ function PlanPregled({ plan, danas }: { plan: Plan; danas: string }) {
         <div key={izabraniDan} className="pr-detalj">
           <p className="pr-detalj-datum">{punDatum(izabraniDan)}</p>
           {izabraniTreninzi.length ? izabraniTreninzi.map(t => <div className="pr-detalj-red" key={t.id}>
-            <div><h3>{t.tip}</h3><p>{statusTreninga(t, danas)} · {km(t.plan_km)} km · {t.trajanje} min
+            <div><h3>{t.tip}</h3><p>{statusPregleda(t, danas)} · {km(t.plan_km)} km · {t.trajanje} min
               {t.zavrsen === 1 && t.stvarno_km != null && ' · Pretrčano ' + km(t.stvarno_km) + ' km'}</p></div>
             <a className="tekst-veza" href={raspored + '&trening=' + t.id}>Detalji treninga <ArrowRight size={17} aria-hidden="true" /></a>
           </div>) : <div className="pr-detalj-red"><h3>Dan za odmor</h3><a className="tekst-veza" href={raspored}>Ceo raspored <ArrowRight size={17} aria-hidden="true" /></a></div>}
