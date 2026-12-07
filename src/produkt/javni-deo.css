@@ -474,8 +474,13 @@
     padding-block: 34px 24px;
   }
   .naslovni-tekst .red-akcija {
-    column-gap: 12px;
-    row-gap: 3px;
+    display: grid;
+    justify-items: start;
+    gap: 4px;
+  }
+  .naslovni-tekst .red-akcija .dugme {
+    width: min(100%, 248px);
+    justify-content: space-between;
   }
   .naslovna-slika {
     min-height: 0;

@@ -311,9 +311,14 @@ function PlanPregled({ plan, danas }: { plan: Plan; danas: string }) {
               <dd>{tempo(plan.tempo)} min/km</dd>
             </div>
           </dl>
-          <a className="tekst-veza" href="/dnevnik#trka">
-            Priprema za trku <ArrowRight size={18} aria-hidden="true" />
-          </a>
+          <div className="pr-trka-akcije">
+            <a className="tekst-veza" href="/dan-trke">
+              Dan trke <ArrowRight size={18} aria-hidden="true" />
+            </a>
+            <a className="tekst-veza" href="/dnevnik#trka">
+              Lista za trku <ArrowRight size={18} aria-hidden="true" />
+            </a>
+          </div>
         </section>
       </div>
 

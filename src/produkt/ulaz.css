@@ -5,7 +5,7 @@
   min-height: 638px;
   margin: clamp(26px, 4vw, 64px) auto;
   border: 1px solid #c4cec2;
-  border-radius: 16px;
+  border-radius: var(--radijus);
   overflow: clip;
   background: var(--belo);
 }

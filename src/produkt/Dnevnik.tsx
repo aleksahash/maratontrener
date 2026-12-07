@@ -12,13 +12,7 @@ import {
 } from '../../shared/napredak.js';
 import { api, km, message, planLink } from '../api.js';
 import { datum, tempo, usePlanPodaci } from './podaci.js';
-
-const zadaci = [
-  'Preuzmi startni broj',
-  'Proveri vreme i mesto starta',
-  'Pripremi isprobanu obuću i opremu',
-  'Proveri stanice za okrepu',
-];
+import { stavkePripremeZaTrku } from './trka.js';
 const opcije = [
   ['istorija', 'Istorija treninga'],
   ['oporavak', 'Oporavak i napor'],
@@ -113,7 +107,7 @@ export function Dnevnik() {
     if (!naziv) return;
     if (
       naziv.startsWith('✓ ') ||
-      zadaci.includes(naziv) ||
+      stavkePripremeZaTrku.includes(naziv) ||
       dnevnik?.listaTrke.some((s) => s === naziv || s === '✓ ' + naziv)
     ) {
       setGreska(
@@ -419,7 +413,7 @@ export function Dnevnik() {
             <>
               {[
                 ...new Set([
-                  ...zadaci,
+                  ...stavkePripremeZaTrku,
                   ...dnevnik.listaTrke.map((s) =>
                     s.startsWith('✓ ') ? s.slice(2) : s,
                   ),
@@ -438,7 +432,7 @@ export function Dnevnik() {
                       onClick={() =>
                         void upisi('lista-trke', {
                           listaTrke:
-                            gotovo && zadaci.includes(zadatak)
+                            gotovo && stavkePripremeZaTrku.includes(zadatak)
                               ? ostalo
                               : [...ostalo, gotovo ? zadatak : '✓ ' + zadatak],
                         })
@@ -447,7 +441,7 @@ export function Dnevnik() {
                       <span>{gotovo && <Check size={16} />}</span>
                       {zadatak}
                     </button>
-                    {!zadaci.includes(zadatak) && (
+                    {!stavkePripremeZaTrku.includes(zadatak) && (
                       <button
                         className="ikona-dugme"
                         type="button"
@@ -473,7 +467,8 @@ export function Dnevnik() {
                 </button>
               </form>
               <a className="tekst-veza" href="/tempo">
-                Isplaniraj tempo i okrepu <ArrowRight size={17} />
+                Isplaniraj tempo i unos tečnosti i energije{' '}
+                <ArrowRight size={17} />
               </a>
             </>
           )}

@@ -6,8 +6,8 @@ export const PUTANJE = {
   noviPlan: '/novi-plan',
   plan: '/moj-plan',
   dnevnik: '/dnevnik',
+  danTrke: '/dan-trke',
   vreme: '/vreme',
-  dokumenti: '/dokumenti',
   prijava: '/prijava',
 } as const;
 

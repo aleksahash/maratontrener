@@ -30,7 +30,11 @@ const strategije: Record<Strategija, string> = {
 };
 
 export function Alati({ prijavljen }: { prijavljen: boolean }) {
-  const [alat, postaviAlat] = useState<'tempo' | 'okrepa'>('tempo');
+  const [alat, postaviAlat] = useState<'tempo' | 'okrepa'>(() =>
+    new URLSearchParams(location.search).get('alat') === 'okrepa'
+      ? 'okrepa'
+      : 'tempo',
+  );
 
   function promeniKarticu(dogadjaj: KeyboardEvent<HTMLButtonElement>) {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(dogadjaj.key))
@@ -52,7 +56,10 @@ export function Alati({ prijavljen }: { prijavljen: boolean }) {
     <section className="trkacki-alati" aria-labelledby="trkacki-alati-naslov">
       <header className="alat-zaglavlje">
         <h1 id="trkacki-alati-naslov">Trkački alati</h1>
-        <p>Isplaniraj tempo, prolaze po kilometru i okrepu za trku.</p>
+        <p>
+          Isplaniraj tempo, prolaze po kilometru i unos tečnosti i energije za
+          trku.
+        </p>
       </header>
       <div
         role="tablist"
@@ -62,7 +69,7 @@ export function Alati({ prijavljen }: { prijavljen: boolean }) {
         {(
           [
             ['tempo', 'Tempo i prolazi'],
-            ['okrepa', 'Plan okrepe'],
+            ['okrepa', 'Plan tečnosti i energije'],
           ] as const
         ).map(([kartica, naziv]) => (
           <button
@@ -288,7 +295,7 @@ function PlanOkrepe({
     postaviPotvrdu('');
     try {
       await api('/api/dnevnik/okrepa', 'PUT', plan);
-      postaviPotvrdu('Plan okrepe je sačuvan.');
+      postaviPotvrdu('Plan unosa je sačuvan.');
     } catch (greskaPriCuvanju) {
       postaviGresku(message(greskaPriCuvanju));
     } finally {
@@ -301,12 +308,12 @@ function PlanOkrepe({
       <form
         className="alat-unosi"
         onSubmit={sacuvaj}
-        aria-labelledby="okrepa-naslov"
+        aria-labelledby="unos-naslov"
       >
-        <h2 id="okrepa-naslov">Plan okrepe</h2>
+        <h2 id="unos-naslov">Plan tečnosti i energije</h2>
         <p>
-          Unesi intervale koje si isprobao na treningu. Nula isključuje
-          podsetnik.
+          Unesi intervale za tečnost i energiju koje si isprobao na treningu.
+          Nula isključuje podsetnik.
         </p>
         <fieldset disabled={stanje !== 'spremno' || (prijavljen && !ucitan)}>
           {(
@@ -338,7 +345,7 @@ function PlanOkrepe({
           ))}
           {prijavljen && (
             <button className="dugme" type="submit" disabled={!validno}>
-              {stanje === 'čuvanje' ? 'Čuvanje…' : 'Sačuvaj plan okrepe'}
+              {stanje === 'čuvanje' ? 'Čuvanje…' : 'Sačuvaj plan unosa'}
             </button>
           )}
         </fieldset>
@@ -360,7 +367,7 @@ function PlanOkrepe({
             <thead>
               <tr>
                 <th scope="col">Vreme od starta</th>
-                <th scope="col">Okrepa</th>
+                <th scope="col">Podsetnik</th>
               </tr>
             </thead>
             <tbody>

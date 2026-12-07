@@ -21,3 +21,10 @@ test('svaka javna putanja radi pri direktnom otvaranju', async ({ page }) => {
     ).toBeVisible();
   }
 });
+
+test('uklonjena stranica dokumenata nije dostupna', async ({ page }) => {
+  await page.goto('/dokumenti');
+  await expect(
+    page.getByRole('heading', { name: 'Stranica nije pronađena' }),
+  ).toBeVisible();
+});

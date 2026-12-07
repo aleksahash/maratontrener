@@ -535,7 +535,7 @@ dl {
 
 .radni-okvir {
   display: grid;
-  grid-template-columns: 218px minmax(0, 1fr);
+  grid-template-columns: 230px minmax(0, 1fr);
   min-height: 100vh;
 }
 .radna-traka {
@@ -558,14 +558,14 @@ dl {
   width: 100%;
   display: grid;
   gap: 4px;
-  margin-top: 20px;
+  margin-top: 14px;
 }
 .radna-traka :is(nav a, .nalog-precica) {
   display: flex;
   align-items: center;
   min-height: 46px;
-  gap: 10px;
-  padding: 7px 10px;
+  gap: 8px;
+  padding: 7px 8px;
   border-radius: 6px;
   text-decoration: none;
   font-weight: 700;

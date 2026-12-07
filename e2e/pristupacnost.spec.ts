@@ -57,7 +57,6 @@ for (const [naziv, width] of [
       ['/dashboard', 'Zdravo, Axe test.'],
       ['/novi-plan', 'Novi plan treninga'],
       ['/moj-plan', 'Moj plan'],
-      ['/dokumenti', 'Beležnica'],
       ['/dnevnik#oporavak', 'Dnevnik'],
       ['/tempo', 'Trkački alati'],
     ]) {
@@ -68,9 +67,11 @@ for (const [naziv, width] of [
       if (putanja === '/dnevnik#oporavak')
         await expect(page.getByLabel('Sati sna')).toBeVisible();
       if (putanja === '/tempo') {
-        await page.getByRole('tab', { name: 'Plan okrepe' }).click();
+        await page
+          .getByRole('tab', { name: 'Plan tečnosti i energije' })
+          .click();
         await expect(
-          page.getByRole('button', { name: 'Sačuvaj plan okrepe' }),
+          page.getByRole('button', { name: 'Sačuvaj plan unosa' }),
         ).toBeEnabled();
       }
       await proveriStranicu(page, putanja);

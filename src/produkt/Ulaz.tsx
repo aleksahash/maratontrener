@@ -107,6 +107,16 @@ export function Ulaz({
         </div>
       </div>
       <div className="ulaz-sadrzaj">
+        <div className="ulaz-zaglavlje">
+          <h1 id="ulaz-naslov">{naslov}</h1>
+          {!ucitavanje && !profil?.korisnicko_ime && (
+            <p>
+              {registracija
+                ? 'Sačuvaj svoj plan i beleži treninge.'
+                : 'Otvori svoj plan i nastavi sa treninzima.'}
+            </p>
+          )}
+        </div>
         {!ucitavanje && !profil?.korisnicko_ime && (
           <div
             className="ulaz-izbor"
@@ -135,16 +145,6 @@ export function Ulaz({
             ))}
           </div>
         )}
-        <div className="ulaz-zaglavlje">
-          <h1 id="ulaz-naslov">{naslov}</h1>
-          {!ucitavanje && !profil?.korisnicko_ime && (
-            <p>
-              {registracija
-                ? 'Sačuvaj svoj plan i beleži treninge.'
-                : 'Otvori svoj plan i nastavi sa treninzima.'}
-            </p>
-          )}
-        </div>
         {(poruka || greska) && (
           <p role="alert" className="greska">
             {poruka || greska}

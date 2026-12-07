@@ -38,7 +38,6 @@ test('sistemska tema i ručni izbor važe na svim ekranima', async ({ page }) =>
     '/moj-plan',
     '/dnevnik',
     '/tempo',
-    '/dokumenti',
     '/vreme',
   ]) {
     await page.goto(putanja);

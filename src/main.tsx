@@ -13,7 +13,7 @@ import {
   ArrowUpRight,
   CalendarRange,
   CloudSun,
-  FileText,
+  Flag,
   Gauge,
   House,
   ListChecks,
@@ -73,6 +73,9 @@ const Pregled = lazy(() =>
 const Dnevnik = lazy(() =>
   import('./produkt/Dnevnik.js').then((modul) => ({ default: modul.Dnevnik })),
 );
+const DanTrke = lazy(() =>
+  import('./produkt/DanTrke.js').then((modul) => ({ default: modul.DanTrke })),
+);
 const Raspored = lazy(() =>
   import('./produkt/Raspored.js').then((modul) => ({
     default: modul.Raspored,
@@ -86,7 +89,6 @@ const NoviPlan = lazy(() =>
 const Alati = lazy(() =>
   import('./produkt/Alati.js').then((modul) => ({ default: modul.Alati })),
 );
-const Beleznica = lazy(() => import('./produkt/Beleznica.js'));
 const Vreme = lazy(() =>
   import('./produkt/Vreme.js').then((modul) => ({ default: modul.Vreme })),
 );
@@ -95,9 +97,9 @@ const radne = [
   [PUTANJE.pregled, 'Pregled', House],
   [PUTANJE.plan, 'Plan treninga', CalendarRange],
   [PUTANJE.dnevnik, 'Dnevnik', ListChecks],
+  [PUTANJE.danTrke, 'Dan trke', Flag],
   [PUTANJE.vreme, 'Vreme za trčanje', CloudSun],
   [PUTANJE.alati, 'Alati', Gauge],
-  [PUTANJE.dokumenti, 'Dokumenti', FileText],
 ] as const;
 const javne = [
   [PUTANJE.pocetna, 'Početna'],
@@ -382,6 +384,9 @@ function App() {
       case PUTANJE.dnevnik:
         sadrzaj = <Dnevnik />;
         break;
+      case PUTANJE.danTrke:
+        sadrzaj = <DanTrke />;
+        break;
       case PUTANJE.vreme:
         sadrzaj = <Vreme />;
         break;
@@ -391,9 +396,6 @@ function App() {
         ) : (
           <Alati prijavljen={prijavljen} />
         );
-        break;
-      case PUTANJE.dokumenti:
-        sadrzaj = <Beleznica />;
         break;
       default:
         sadrzaj = (

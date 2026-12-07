@@ -212,8 +212,13 @@
 .pr-trka dd {
   font-weight: 700;
 }
-.pr-trka a {
-  color: #6f281f;
+.pr-trka-akcije {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+.pr-trka-akcije a {
+  color: var(--pr-prigusen);
 }
 
 .pr-nedelja,

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Activity,
   ArrowDownRight,
@@ -8,7 +8,6 @@ import {
   ClipboardCheck,
   Flag,
   Gauge,
-  Play,
   Plus,
 } from 'lucide-react';
 import { RACES } from '../../shared/logic.js';
@@ -154,7 +153,8 @@ const probneTrke = [
   {
     km: 21.0975,
     vreme: '2:00:00',
-    opis: 'U planu ostavi prostor za duža trčanja i isprobaj okrepu pre trke.',
+    opis:
+      'U planu ostavi prostor za duža trčanja i isprobaj unos tečnosti i energije pre trke.',
   },
   {
     km: 42.195,
@@ -166,7 +166,7 @@ const probneTrke = [
 const pitanja = [
   [
     'Da li mi je potreban nalog?',
-    'Kalkulator tempa, međuvremena i plan okrepe možeš da isprobaš bez naloga. Za čuvanje plana, rezultata i oporavka potrebna je prijava.',
+    'Kalkulator tempa, međuvremena i plana unosa tečnosti i energije možeš da isprobaš bez naloga. Za čuvanje plana, rezultata i oporavka potrebna je prijava.',
   ],
   [
     'Da li mogu da počnem ako sam početnik?',
@@ -183,10 +183,6 @@ const pitanja = [
   [
     'Kako se računa opterećenje?',
     'Za završene treninge sa upisanim trajanjem i subjektivnom ocenom napora množe se minuti i ocena. U dnevniku možeš da uporediš zbir za poslednjih sedam dana sa prethodnih sedam.',
-  ],
-  [
-    'Gde se čuvaju moji dokumenti?',
-    'Markdown i DOCX otvaraju se u tvom pregledaču. Ako izabereš da zapamtiš dokument, sačuvaće se na tom uređaju.',
   ],
 ] as const;
 
@@ -327,9 +323,58 @@ function CestaPitanja() {
 
 export function Naslovna({ prijavljen }: { prijavljen: boolean }) {
   const [izbor, setIzbor] = useState(0);
-  const [snimak, setSnimak] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const primer = demo[izbor];
   const akcija = prijavljen ? '/novi-plan' : '/prijava?mode=registracija';
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const motionPreference = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    );
+    let videoIsVisible = false;
+    const syncPlayback = () => {
+      if (
+        videoIsVisible &&
+        document.visibilityState === 'visible' &&
+        !motionPreference.matches
+      ) {
+        if (video.paused) {
+          void video.play().catch((error: unknown) => {
+            console.error('Automatsko puštanje videa nije uspelo.', error);
+          });
+        }
+      } else if (!video.paused) {
+        video.pause();
+      }
+    };
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        videoIsVisible = entry.isIntersecting;
+        syncPlayback();
+      },
+      { threshold: 0.25 },
+    );
+    const handleVisibilityChange = () => syncPlayback();
+    const handleMotionPreferenceChange = () => syncPlayback();
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    motionPreference.addEventListener('change', handleMotionPreferenceChange);
+    observer.observe(video);
+
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      motionPreference.removeEventListener(
+        'change',
+        handleMotionPreferenceChange,
+      );
+      video.pause();
+    };
+  }, []);
+
   return (
     <>
       <section className="naslovni-uvod" aria-labelledby="slogan">
@@ -433,31 +478,24 @@ export function Naslovna({ prijavljen }: { prijavljen: boolean }) {
           <ChartNoAxesColumnIncreasing size={34} aria-hidden="true" />
           <h2>Isplaniraj svoj tempo.</h2>
           <p>
-            Izračunaj prolazna vremena i odredi kad ćeš uzeti okrepu na dugom
-            treningu ili trci.
+            Izračunaj prolazna vremena i isplaniraj unos tečnosti i energije na
+            dugom treningu ili trci.
           </p>
           <a className="dugme-sporedno" href="/tempo">
             Otvori alate <ArrowRight size={18} />
           </a>
         </div>
-        {snimak ? (
-          <video
-            className="korak-film"
-            controls
-            autoPlay
-            playsInline
-            src="/korak.mp4"
-            aria-label="Od plana do cilja, prikaz nedelje treninga"
-          />
-        ) : (
-          <button
-            className="film-pokreni"
-            type="button"
-            onClick={() => setSnimak(true)}
-          >
-            <Play size={28} aria-hidden="true" /> Pogledaj animaciju rasporeda
-          </button>
-        )}
+        <video
+          ref={videoRef}
+          className="korak-film"
+          muted
+          loop
+          playsInline
+          preload="none"
+          poster="/trka-staza.webp"
+          src="/korak.mp4"
+          aria-label="Od plana do cilja, prikaz nedelje treninga"
+        />
       </section>
       <CestaPitanja />
       <section className="naslovni-zavrsetak">
