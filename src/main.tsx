@@ -1,11 +1,12 @@
-import { Suspense, lazy, useEffect, useState, type ReactNode } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Activity, ArrowUpRight, CalendarRange, FileText, Gauge, House, ListChecks, Plus, UserRound } from 'lucide-react';
+import { Activity, ArrowRight, ArrowUpRight, CalendarRange, FileText, Gauge, House, ListChecks, Plus, UserRound } from 'lucide-react';
 import { api, message } from './api.js';
 import { Naslovna } from './produkt/Naslovna.js';
 import { Ulaz, type Profil } from './produkt/Ulaz.js';
 import './fonts.css';
 import './produkt/izgled.css';
+import './produkt/javni-deo.css';
 
 const Pregled = lazy(() => import('./produkt/Pregled.js').then(modul => ({ default: modul.Pregled })));
 const Dnevnik = lazy(() => import('./produkt/Dnevnik.js').then(modul => ({ default: modul.Dnevnik })));
@@ -44,6 +45,68 @@ function Znak() {
   return <a className="znak" href="/" aria-label="Maratontrener, početna"><span><Activity size={21} aria-hidden="true" /></span>Maratontrener</a>;
 }
 
+const javneVeze = [
+  ['/#distance', 'Izaberi distancu'],
+  ['/#prikaz', 'Pogledaj aplikaciju'],
+  ['/#koraci', 'Kako izgleda priprema'],
+  ['/tempo', 'Alati za trkače'],
+  ['/#pitanja', 'Česta pitanja'],
+] as const;
+
+function GlavnaTraka({ prijavljen }: { prijavljen: boolean }) {
+  const [otvoren, setOtvoren] = useState(false);
+  const navigacija = useRef<HTMLElement>(null);
+  const dugme = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!otvoren) return;
+    const zatvoriIzvan = (event: PointerEvent) => {
+      if (event.target instanceof Node && !navigacija.current?.contains(event.target)) setOtvoren(false);
+    };
+    const zatvoriTastaturom = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setOtvoren(false);
+      dugme.current?.focus();
+    };
+    document.addEventListener('pointerdown', zatvoriIzvan);
+    document.addEventListener('keydown', zatvoriTastaturom);
+    return () => {
+      document.removeEventListener('pointerdown', zatvoriIzvan);
+      document.removeEventListener('keydown', zatvoriTastaturom);
+    };
+  }, [otvoren]);
+
+  return <header className="javna-traka nova-javna-traka">
+    <div className="omotac">
+      <Znak />
+      <nav className="javne-kontrole" aria-label="Glavna navigacija" ref={navigacija}
+        onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOtvoren(false); }}>
+        <a className="javna-prijava" href={prijavljen ? '/dashboard' : '/prijava'}>{prijavljen ? 'Moj pregled' : 'Prijava'}<ArrowUpRight size={16} aria-hidden="true" /></a>
+        <button ref={dugme} className="javni-meni-dugme" type="button" aria-expanded={otvoren} aria-controls="javni-meni"
+          onClick={() => setOtvoren(!otvoren)}>
+          <span className="meni-crte" aria-hidden="true"><i /><i /><i /></span><span>Meni</span>
+        </button>
+        <ul id="javni-meni" className="javni-meni" hidden={!otvoren}>
+          {javneVeze.map(([url, naziv]) => <li key={url}>
+            <a href={url} onClick={() => setOtvoren(false)}>{naziv}<ArrowRight size={18} aria-hidden="true" /></a>
+          </li>)}
+        </ul>
+      </nav>
+    </div>
+  </header>;
+}
+
+function Podnozje({ prijavljen }: { prijavljen: boolean }) {
+  return <footer className="javno-podnozje novo-podnozje">
+    <div className="omotac">
+      <div><Znak /><p>Planiranje trke, evidencija treninga i alati za trkače.</p></div>
+      <nav aria-label="Dno stranice"><div><p>Priprema</p><a href="/#distance">Distance</a><a href="/#koraci">Kako radi</a><a href="/#pitanja">Česta pitanja</a></div>
+        <div><p>Aplikacija</p><a href="/tempo">Alati za trkače</a><a href={prijavljen ? '/dashboard' : '/prijava'}>Moj nalog</a></div>
+      </nav>
+    </div>
+  </footer>;
+}
+
 function App() {
   const [stanje, setStanje] = useState<{ profil: Profil | null; greska: string; ucitavanje: boolean }>({
     profil: null, greska: '', ucitavanje: true,
@@ -80,7 +143,9 @@ function App() {
       case '/moj-plan': sadrzaj = <Raspored />; break;
       case '/novi-plan': sadrzaj = <NoviPlan />; break;
       case '/dnevnik': sadrzaj = <Dnevnik />; break;
-      case '/tempo': sadrzaj = <Alati prijavljen={prijavljen} />; break;
+      case '/tempo': sadrzaj = stanje.ucitavanje
+        ? <p role="status">Učitavamo trkačke alate…</p>
+        : <Alati prijavljen={prijavljen} />; break;
       case '/dokumenti': sadrzaj = <Beleznica />; break;
       default: sadrzaj = <section className="omotac prazno"><h1>Stranica nije pronađena</h1>
         <a className="dugme" href="/">Vrati se na početnu</a></section>;
@@ -99,13 +164,8 @@ function App() {
         <a className="dugme novi-precica" href="/novi-plan"><Plus size={19} /> Novi plan</a>
         <a className="nalog-precica" href="/prijava"><UserRound size={20} aria-hidden="true" /> Moj nalog</a>
       </aside>{glavno}</div> : <>
-      <header className="javna-traka"><div className="omotac"><Znak /><nav aria-label="Glavna navigacija">
-        <a href={putanja === '/' ? '#prikaz' : '/#prikaz'}>Kako radi</a><a href="/tempo">Alati</a>
-        <a className="dugme-sporedno" href={prijavljen ? '/dashboard' : '/prijava'}>{prijavljen ? 'Moj pregled' : 'Prijava'}<ArrowUpRight size={16} /></a>
-      </nav></div></header>{glavno}
-      <footer className="javno-podnozje"><div className="omotac"><Znak /><nav aria-label="Dno stranice">
-        <a href="/#koraci">Kako radi</a><a href="/tempo">Alati za trkače</a><a href={prijavljen ? '/dashboard' : '/prijava'}>Moj nalog</a>
-      </nav></div></footer>
+      <GlavnaTraka prijavljen={prijavljen} />{glavno}
+      <Podnozje prijavljen={prijavljen} />
     </>}
   </>;
 }

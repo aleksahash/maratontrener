@@ -1,6 +1,33 @@
 import { randomUUID } from 'node:crypto';
 import { test, expect } from '@playwright/test';
 
+test('mobilni meni, česta pitanja i prenos distance i vremena u kalkulator', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 850 });
+  await page.goto('/');
+  const meni = page.getByRole('button', { name: 'Meni', exact: true });
+  await meni.focus();
+  await page.keyboard.press('Enter');
+  await expect(meni).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Izaberi distancu', exact: true })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(meni).toBeFocused();
+  await expect(meni).toHaveAttribute('aria-expanded', 'false');
+  await meni.click();
+  await page.getByRole('navigation', { name: 'Glavna navigacija' }).getByRole('link', { name: 'Česta pitanja' }).click();
+  await expect(page).toHaveURL(/#pitanja$/);
+  await expect(meni).toHaveAttribute('aria-expanded', 'false');
+  await page.getByText('Da li mi je potreban nalog?', { exact: true }).click();
+  await expect(page.getByText(/Za čuvanje plana, rezultata i oporavka potrebna je prijava/)).toBeVisible();
+  await page.getByRole('button', { name: /21,1 km Polumaraton/ }).click();
+  const vreme = page.locator('#brzo-vreme');
+  await vreme.fill('1:45:29');
+  await expect(page.getByText('5:00 min/km', { exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Pogledaj sva međuvremena' }).click();
+  await expect(page.getByRole('combobox', { name: 'Distanca', exact: true })).toHaveValue('21.0975');
+  await expect(page.getByLabel('Ciljno vreme')).toHaveValue('1:45:29');
+});
+
 test('javni prikaz, registracija, odjava i povratak prijavom e-poštom', async ({ page }) => {
   const email = 'prijava-' + randomUUID() + '@primer.rs';
   const lozinka = 'lozinka-' + randomUUID();

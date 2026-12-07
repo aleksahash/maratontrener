@@ -46,9 +46,13 @@ export function Alati({ prijavljen }: { prijavljen: boolean }) {
 }
 
 function Tempo() {
-  const [izbor, postaviIzbor] = useState('42.195');
+  const upit = new URLSearchParams(location.search);
+  const distancaIzUpita = upit.get('trka');
+  const vremeIzUpita = upit.get('vreme') ?? '';
+  const [izbor, postaviIzbor] = useState(() =>
+    distance.some(([km]) => String(km) === distancaIzUpita) && distancaIzUpita ? distancaIzUpita : '42.195');
   const [unosDistance, postaviUnosDistance] = useState('');
-  const [unosVremena, postaviUnosVremena] = useState('4:00:00');
+  const [unosVremena, postaviUnosVremena] = useState(() => sekundeIzVremena(vremeIzUpita) ? vremeIzUpita : '4:00:00');
   const [strategija, postaviStrategiju] = useState<Strategija>('ravnomeran');
   const distanca = izbor === 'druga' ? Number(unosDistance.trim().replace(',', '.')) : Number(izbor);
   const vreme = sekundeIzVremena(unosVremena);

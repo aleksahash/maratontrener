@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { ArrowDownRight, ArrowRight, CalendarDays, ChartNoAxesColumnIncreasing, ClipboardCheck, Flag, Play } from 'lucide-react';
+import { Activity, ArrowDownRight, ArrowRight, CalendarDays, ChartNoAxesColumnIncreasing, ClipboardCheck, Flag, Gauge, Play, Plus } from 'lucide-react';
+import { RACES } from '../../shared/logic.js';
+import { sekundeIzVremena, vremeIzSekundi } from '../../shared/trkacki-alati.js';
 
 const dani = ['Pon', 'Uto', 'Sre', 'Čet', 'Pet', 'Sub', 'Ned'];
 const demo = [
@@ -44,6 +46,73 @@ const koraci = [
   { naslov: 'Prati napredak', opis: 'Upiši rezultat i proveri oporavak.', ikona: ClipboardCheck },
 ];
 
+const probneTrke = [
+  { km: 5, vreme: '30:00', opis: 'Za prvu trku ili pokušaj da popraviš vreme na kraćoj distanci.' },
+  { km: 10, vreme: '50:00', opis: 'Poveži redovno trčanje i duže deonice u pripremu za 10 km.' },
+  { km: 21.0975, vreme: '2:00:00', opis: 'U planu ostavi prostor za duža trčanja i isprobaj okrepu pre trke.' },
+  { km: 42.195, vreme: '4:00:00', opis: 'Od prvih nedelja do smanjenja obima pred start maratona.' },
+];
+
+const pitanja = [
+  ['Da li mi je potreban nalog?', 'Kalkulator tempa, međuvremena i plan okrepe možeš da isprobaš bez naloga. Za čuvanje plana, rezultata i oporavka potrebna je prijava.'],
+  ['Da li mogu da počnem ako sam početnik?', 'Pri izradi plana izaberi početni nivo. Planer će proveriti trenutnu formu i vreme do trke, pa ti po potrebi predložiti kasniji datum ili kraću distancu.'],
+  ['Šta ako propustim trening?', 'Označi ga kao propušten u rasporedu. Planer neće pokušati da nadoknadi kilometražu. Ako ti treba odmor, sledeći planirani trening možeš da zameniš danom odmora uz potvrdu.'],
+  ['Mogu li da promenim datum trke ili dane za trening?', 'Možeš. U planu treninga otvori „Prilagodi plan“. Budući raspored se preračunava, a upisani rezultati i propušteni treninzi ostaju u evidenciji.'],
+  ['Kako se računa opterećenje?', 'Za završene treninge sa upisanim trajanjem i subjektivnom ocenom napora množe se minuti i ocena. U dnevniku možeš da uporediš zbir za poslednjih sedam dana sa prethodnih sedam.'],
+  ['Gde se čuvaju moji dokumenti?', 'Markdown i DOCX otvaraju se u tvom pregledaču. Ako izabereš da zapamtiš dokument, sačuvaće se na tom uređaju.'],
+] as const;
+
+function IzborDistance({ prijavljen }: { prijavljen: boolean }) {
+  const [indeks, setIndeks] = useState(1);
+  const [vreme, setVreme] = useState(probneTrke[1].vreme);
+  const trka = probneTrke[indeks];
+  const pravila = RACES[trka.km];
+  const sekunde = sekundeIzVremena(vreme);
+  const upit = new URLSearchParams({ trka: String(trka.km) });
+  const putanjaPlana = '/novi-plan?' + upit;
+  if (sekunde !== null) upit.set('vreme', vreme.trim());
+  const tempoVeza = '/tempo?' + upit;
+  const planVeza = prijavljen ? putanjaPlana : '/prijava?' + new URLSearchParams({ mode: 'registracija', povratak: putanjaPlana });
+
+  return <section id="distance" className="naslovne-distance" aria-labelledby="distance-naslov" tabIndex={-1}>
+    <div className="omotac">
+      <div className="distance-zaglavlje"><h2 id="distance-naslov">Pronađi svoju distancu.</h2>
+        <p>Izaberi trku i proveri koji ti je prosečan tempo potreban za ciljno vreme.</p></div>
+      <div className="trka-opcije" role="group" aria-label="Izbor distance za pripremu">
+        {probneTrke.map((opcija, i) => <button key={opcija.km} type="button" aria-pressed={indeks === i}
+          onClick={() => { setIndeks(i); setVreme(opcija.vreme); }}>
+          <span>{opcija.km.toLocaleString('sr-Latn-RS', { maximumFractionDigits: 1 })} <small>km</small></span>
+          <span>{opcija.km <= 10 ? 'Drumska trka' : RACES[opcija.km].label}</span>
+        </button>)}
+      </div>
+      <div className="distance-rad">
+        <div key={trka.km} className="distance-cilj"><Flag size={25} aria-hidden="true" /><h3>{pravila.label}</h3><p>{trka.opis}</p>
+          <small>Za početni nivo, plan traži najmanje {pravila.weeks[0]} nedelja i {pravila.days} dana treninga nedeljno.</small>
+          <a className="dugme" href={planVeza}>Plan za ovu distancu <ArrowRight size={18} aria-hidden="true" /></a></div>
+        <div className="brzi-tempo"><Gauge size={23} aria-hidden="true" /><h3>Brza procena tempa</h3>
+          <div className="brzi-tempo-red">
+            <label htmlFor="brzo-vreme">Ciljno vreme<input id="brzo-vreme" value={vreme}
+              aria-describedby="brzo-vreme-pomoc" onChange={event => setVreme(event.target.value)} /></label>
+            <output htmlFor="brzo-vreme" aria-live="polite">{sekunde === null ? '—' : vremeIzSekundi(sekunde / trka.km)} <small>min/km</small></output>
+          </div>
+          <p id="brzo-vreme-pomoc" className="sitno">{sekunde === null ? 'Unesi, na primer, 50:00 ili 2:00:00.' : 'Format je mm:ss ili hh:mm:ss.'}</p>
+          <a className="tekst-veza" href={tempoVeza}>{sekunde === null ? 'Otvori kalkulator tempa' : 'Pogledaj sva međuvremena'} <ArrowRight size={17} aria-hidden="true" /></a>
+        </div>
+      </div>
+    </div>
+  </section>;
+}
+
+function CestaPitanja() {
+  return <section id="pitanja" className="naslovna-pitanja omotac" aria-labelledby="pitanja-naslov" tabIndex={-1}>
+    <div className="pitanja-uvod"><h2 id="pitanja-naslov">Česta pitanja.</h2>
+      <p>O planu, oporavku i tome šta možeš da koristiš pre prijave.</p></div>
+    <div className="pitanja-spisak">{pitanja.map(([pitanje, odgovor]) => <details key={pitanje}>
+      <summary>{pitanje}<Plus size={21} aria-hidden="true" /></summary><div><p>{odgovor}</p></div>
+    </details>)}</div>
+  </section>;
+}
+
 export function Naslovna({ prijavljen }: { prijavljen: boolean }) {
   const [izbor, setIzbor] = useState(0);
   const [snimak, setSnimak] = useState(false);
@@ -56,24 +125,27 @@ export function Naslovna({ prijavljen }: { prijavljen: boolean }) {
         <p>Priprema za trku po tvom rasporedu. Planiraj treninge, beleži kilometre i pronađi tempo koji možeš da održiš.</p>
         <div className="red-akcija"><a className="dugme" href={akcija}>Napravi plan <ArrowRight size={20} /></a>
           <a className="tekst-veza" href="#prikaz">Pogledaj kako radi <ArrowDownRight size={18} /></a></div>
-        <ul className="distance" aria-label="Podržane distance"><li>5 km</li><li>10 km</li><li>Polumaraton</li><li>Maraton</li></ul>
+        <a className="naslovna-distanca-link" href="#distance">Planovi od 5 km do maratona <ArrowDownRight size={17} aria-hidden="true" /></a>
       </div>
-      <figure className="naslovna-slika"><img src="/trka-staza.webp" fetchPriority="high" alt="Trkač trenira na atletskoj stazi" /></figure>
+      <figure className="naslovna-slika"><img src="/trka-staza.webp" fetchPriority="high" alt="Trkač trenira na atletskoj stazi" />
+        <figcaption><Activity size={24} aria-hidden="true" /><span>Primer cilja · 10 km<strong>50:00 <small>pri 5:00 min/km</small></strong></span></figcaption>
+      </figure>
     </section>
-    <section id="prikaz" className="naslovni-prikaz omotac">
+    <IzborDistance prijavljen={prijavljen} />
+    <section id="prikaz" className="naslovni-prikaz omotac" tabIndex={-1}>
       <div className="prikaz-naslov"><h2>Tvoja priprema<br />na jednom mestu.</h2><p>Zaviri u raspored, napredak i pripremu za dan trke.</p></div>
       <div className="demo">
         <div className="demo-izbor" role="group" aria-label="Primeri prikaza">
           {demo.map((tab, index) => <button key={tab.naslov} type="button" aria-pressed={izbor === index} onClick={() => setIzbor(index)}>
             {tab.naslov}<ArrowRight size={18} aria-hidden="true" /></button>)}
         </div>
-        <div className="demo-sadrzaj" aria-live="polite">
+        <div className="demo-sadrzaj" key={izbor} aria-live="polite">
           <div><h3>{primer.naslov}</h3><p>{primer.opis} <span>Primer prikaza</span></p></div>
           <PrimerPrikaza izbor={izbor} />
         </div>
       </div>
     </section>
-    <section className="naslovni-koraci omotac" id="koraci" aria-labelledby="kako">
+    <section className="naslovni-koraci omotac" id="koraci" aria-labelledby="kako" tabIndex={-1}>
       <h2 id="kako">Kako izgleda priprema?</h2>
       <ol className="tok-pripreme">{koraci.map(({ naslov, opis, ikona: Ikona }, i) => <li key={naslov}>
         <span className="tok-broj">0{i + 1}</span><span className="tok-oznaka"><Ikona aria-hidden="true" size={26} /></span>
@@ -87,6 +159,7 @@ export function Naslovna({ prijavljen }: { prijavljen: boolean }) {
       {snimak ? <video className="korak-film" controls autoPlay playsInline src="/korak.mp4" aria-label="Od plana do cilja, prikaz nedelje treninga" />
         : <button className="film-pokreni" type="button" onClick={() => setSnimak(true)}><Play size={28} aria-hidden="true" /> Pogledaj animaciju rasporeda</button>}
     </section>
+    <CestaPitanja />
     <section className="naslovni-zavrsetak"><div className="omotac"><h2>Koja je tvoja sledeća trka?</h2>
       <a className="dugme" href={akcija}>Napravi plan <ArrowRight size={20} /></a></div></section>
   </>;

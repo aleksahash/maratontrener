@@ -44,7 +44,7 @@ for (const [naziv, width] of [['telefon', 375], ['tablet', 768], ['desktop', 144
     }
 
     await page.goto('/novi-plan');
-    await page.getByRole('button', { name: 'Napravi plan', exact: true }).click();
+    await page.getByRole('button', { name: 'Nastavi', exact: true }).click();
     await expect(page.getByRole('alert')).toBeFocused();
   });
 }
