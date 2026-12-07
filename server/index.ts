@@ -1,12 +1,13 @@
 import express from 'express';
 import type { ErrorRequestHandler, Request } from 'express';
 import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { DatabaseSync } from 'node:sqlite';
 import { createAuth, profile } from './auth.js';
 import { openDatabase, savePlan } from './db.js';
 import { makeDnevnik } from './dnevnik.js';
 import { prilagodi } from './prilagodi.js';
+import { podesavanja } from './pokretanje.js';
 import type { Plan, Training } from '../shared/contracts.js';
 import { daysBetween, today, validDate, validatePlan } from '../shared/logic.js';
 
@@ -49,12 +50,13 @@ function results(input: Record<string, unknown>, item: Pick<Training, 'datum'> &
   return [1, km, minutes, option, napor] as const;
 }
 
-export function makeServer(db: DatabaseSync, clientPath = resolve('dist/client')) {
+export function makeServer(db: DatabaseSync, clientPath = fileURLToPath(new URL('../client', import.meta.url)), postavke = podesavanja()) {
   const app = express();
   const api = express.Router({ caseSensitive: true, strict: true });
-  const auth = createAuth(db, fail);
+  const auth = createAuth(db, fail, postavke.bezbedanKolacic);
   const dnevnik = makeDnevnik(db, fail);
   app.disable('x-powered-by');
+  app.set('trust proxy', postavke.posrednik ?? false);
   app.set('case sensitive routing', true);
   app.set('strict routing', true);
   app.use((_req, res, next) => {
@@ -64,9 +66,16 @@ export function makeServer(db: DatabaseSync, clientPath = resolve('dist/client')
     });
     next();
   });
+  app.use((req, _res, next) => {
+    if (postavke.produkcija && !req.secure) fail(400, 'Produkcija zahteva HTTPS vezu.');
+    next();
+  });
   api.use((req, res, next) => {
     res.set('Cache-Control', 'no-store');
     if (req.get('sec-fetch-site') === 'cross-site') fail(403, 'Zahtev sa drugog sajta nije dozvoljen.');
+    const poreklo = req.get('origin');
+    if (postavke.produkcija && poreklo && !['GET', 'HEAD', 'OPTIONS'].includes(req.method)
+      && poreklo !== `${req.protocol}://${req.get('host')}`) fail(403, 'Zahtev sa drugog sajta nije dozvoljen.');
     next();
   });
   app.get('/nalog', (_req, res) => { res.redirect('/prijava'); });
@@ -243,10 +252,11 @@ export function makeServer(db: DatabaseSync, clientPath = resolve('dist/client')
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const postavke = podesavanja();
   const host = process.env.HOST ?? '127.0.0.1';
   const port = Number(process.env.PORT ?? 3000);
-  const db = openDatabase(process.env.DB_PATH ?? 'data/maraton.sqlite');
-  const server = makeServer(db).listen(port, host, () => console.log(`Maratontrener · http://${host}:${port}`));
+  const db = openDatabase(postavke.baza);
+  const server = makeServer(db, undefined, postavke).listen(port, host, () => console.log(`Maratontrener · http://${host}:${port}`));
   const stop = () => server.close(() => db.close());
   process.once('SIGINT', stop);
   process.once('SIGTERM', stop);

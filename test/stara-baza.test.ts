@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest';
 import { DatabaseSync } from 'node:sqlite';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { openDatabase } from '../server/db.js';
@@ -20,7 +20,9 @@ test('stari raspored i evidentirani rezultat prežive dve nadogradnje baze', () 
       try {
         expect(db.prepare('SELECT ime, km_odjednom FROM planovi').get()).toEqual({ ime: 'Trka', km_odjednom: null });
         expect(db.prepare('SELECT stvarno_km, ciljni_tempo FROM treninzi').get()).toEqual({ stvarno_km: 2.3, ciljni_tempo: null });
+        expect(db.prepare('PRAGMA user_version').get()).toEqual({ user_version: 2 });
       } finally { db.close(); }
     }
+    expect(readdirSync(dir).filter(ime => ime.includes('.pre-v0-'))).toHaveLength(1);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

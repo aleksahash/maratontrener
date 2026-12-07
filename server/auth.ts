@@ -1,6 +1,7 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { DatabaseSync } from 'node:sqlite';
+import type { Request } from 'express';
 
 const sessionSeconds = 7 * 86400;
 const hash = (token: string) => createHash('sha256').update(token).digest('hex');
@@ -9,20 +10,24 @@ const cookie = (req: IncomingMessage, name: string, pattern: string) => (req.hea
 )?.[1];
 const session = (req: IncomingMessage) => cookie(req, 'maraton_session', '[a-f0-9]{64}');
 const legacy = (req: IncomingMessage) => cookie(req, 'maraton', '[a-f0-9-]{36}');
-const setCookie = (name: string, value: string, seconds: number) => `${name}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${seconds}${process.env.SECURE_COOKIE === '1' ? '; Secure' : ''}`;
 
 type User = { id: number; korisnicko_ime: string; email: string | null; ime: string | null };
 export const profile = (user: User | undefined | null) => user?.email
   ? { korisnicko_ime: user.korisnicko_ime, ime: user.ime, email: user.email }
   : { korisnicko_ime: user?.korisnicko_ime ?? null };
-export function createAuth(db: DatabaseSync, fail: (status: number, message: string) => never) {
-  let pending = 0;
-  const attempts = new Map<string | undefined, { count: number; until: number }>();
+export function createAuth(db: DatabaseSync, fail: (status: number, message: string) => never, bezbedanKolacic = false) {
+  let aktivno = 0;
+  const red: Array<() => void> = [];
+  const pokusaji = new Map<string, { broj: number; do: number }>();
   const dummySalt = randomBytes(16).toString('hex');
   const dummyKey = randomBytes(64);
+  const setCookie = (name: string, value: string, seconds: number) =>
+    `${name}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${seconds}${bezbedanKolacic ? '; Secure' : ''}`;
   async function passwordKey(password: string, salt: string) {
-    if (pending >= 2) fail(429, 'Previše zahteva. Pokušaj ponovo uskoro.');
-    pending += 1;
+    if (aktivno >= 2) {
+      if (red.length >= 16) fail(429, 'Previše zahteva. Pokušaj ponovo uskoro.');
+      await new Promise<void>(resolve => red.push(resolve));
+    } else aktivno += 1;
     try {
       return await new Promise<Buffer>((resolve, reject) => {
         scrypt(password, salt, 64, { N: 2 ** 17, r: 8, p: 1, maxmem: 160 * 1024 ** 2 }, (error, key) => {
@@ -31,16 +36,20 @@ export function createAuth(db: DatabaseSync, fail: (status: number, message: str
         });
       });
     } finally {
-      pending -= 1;
+      const sledeci = red.shift();
+      if (sledeci) sledeci();
+      else aktivno -= 1;
     }
   }
-  function throttle(req: IncomingMessage) {
-    const now = Date.now();
-    for (const [ip, entry] of attempts) if (entry.until <= now) attempts.delete(ip);
-    const ip = req.socket.remoteAddress;
-    const attempt = attempts.get(ip) ?? { count: 0, until: now + 60_000 };
-    attempts.set(ip, attempt);
-    if (++attempt.count > 12) fail(429, 'Previše pokušaja. Sačekaj minut.');
+  function throttle(req: Request, nalog: string) {
+    const sada = Date.now();
+    for (const [kljuc, unos] of pokusaji) if (unos.do <= sada) pokusaji.delete(kljuc);
+    const adresa = req.ip ?? req.socket.remoteAddress ?? 'nepoznata';
+    for (const [kljuc, granica] of [[`adresa:${adresa}`, 60], [`nalog:${adresa}:${nalog}`, 12]] as const) {
+      const unos = pokusaji.get(kljuc) ?? { broj: 0, do: sada + 60_000 };
+      pokusaji.set(kljuc, unos);
+      if (++unos.broj > granica) fail(429, 'Previše pokušaja. Sačekaj minut.');
+    }
   }
   function current(req: IncomingMessage) {
     const token = session(req);
@@ -52,12 +61,12 @@ export function createAuth(db: DatabaseSync, fail: (status: number, message: str
     const token = session(req);
     if (token) db.prepare('DELETE FROM sesije WHERE token_hash = ?').run(hash(token));
   }
-  async function authenticate(req: IncomingMessage, res: ServerResponse, data: Record<string, unknown>, register: boolean) {
-    throttle(req);
+  async function authenticate(req: Request, res: ServerResponse, data: Record<string, unknown>, register: boolean) {
     const byEmail = data.email !== undefined;
     const email = typeof data.email === 'string' ? data.email.trim().toLowerCase() : '';
     const displayName = typeof data.ime === 'string' ? data.ime.trim() : '';
     const username = typeof data.korisnicko_ime === 'string' ? data.korisnicko_ime.trim().toLowerCase() : '';
+    throttle(req, email || username);
     const password = data.lozinka;
     if (typeof password !== 'string' || password.length < 12 || password.length > 128)
       fail(422, 'Lozinka mora imati 12–128 znakova.');

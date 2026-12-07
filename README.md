@@ -20,7 +20,9 @@ npm run build
 npm start
 ```
 
-Express poslužuje interfejs i API na istoj adresi. Podešavanja su `HOST`, `PORT`, `DB_PATH` i `SECURE_COOKIE`. Podrazumevana baza je `data/maraton.sqlite`. Postojeće instalacije koriste istu bazu, a pokretanje servera automatski dodaje nova polja i tabele. Za produkciju koristi trajni disk i postavi `SECURE_COOKIE=1` iza HTTPS-a.
+Express poslužuje interfejs i API na istoj adresi. Za produkciju postavi `NODE_ENV=production`, apsolutni `DB_PATH` na trajnom disku i `TRUST_PROXY` na adresu ili opseg svog HTTPS posrednika (na primer `loopback` kada je posrednik na istom računaru). Prvi put postavi i `CREATE_DB=1`, a potom ga ukloni. Direktan pristup Express portu mora biti zatvoren; javni pristup ide samo preko HTTPS posrednika. Produkcija odbija običan HTTP i šalje sesijski kolačić sa `Secure`. Lokalni razvoj koristi `data/maraton.sqlite`, a `SECURE_COOKIE=1` može uključiti bezbedan kolačić i van produkcije.
+
+Šema baze ima verziju. Pre nadogradnje postojeće baze automatski se pravi SQLite rezervna kopija pored baze sa nastavkom `.pre-v...sqlite`; sačuvaj i nezavisnu kopiju na drugom disku prema svom rasporedu pravljenja rezervnih kopija.
 
 ## Korišćenje
 
