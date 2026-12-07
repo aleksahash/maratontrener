@@ -21,16 +21,19 @@ export function podesavanja(okruzenje: Okruzenje = process.env) {
   const produkcija = okruzenje.NODE_ENV === 'production';
   const baza = okruzenje.DB_PATH ?? 'data/maraton.sqlite';
   const posrednik = okruzenje.TRUST_PROXY;
+  const adresaBaze = okruzenje.DATABASE_URL?.trim() || undefined;
+  if (adresaBaze && !/^postgres(?:ql)?:\/\//.test(adresaBaze))
+    throw new Error('DATABASE_URL mora biti Postgres adresa.');
   if (produkcija) {
-    if (!isAbsolute(baza))
+    if (!adresaBaze && !isAbsolute(baza))
       throw new Error('DB_PATH mora biti apsolutna putanja u produkciji.');
     if (!posrednik || ['true', '1', '*'].includes(posrednik))
       throw new Error(
         'TRUST_PROXY mora navesti adresu ili opseg pouzdanog HTTPS posrednika.',
       );
-    if (existsSync(baza) && !postojecaBaza(baza))
+    if (!adresaBaze && existsSync(baza) && !postojecaBaza(baza))
       throw new Error('Produkcijska baza nije ispravna SQLite datoteka.');
-    if (!existsSync(baza) && okruzenje.CREATE_DB !== '1')
+    if (!adresaBaze && !existsSync(baza) && okruzenje.CREATE_DB !== '1')
       throw new Error(
         'Produkcijska baza ne postoji. Za prvo pokretanje postavi CREATE_DB=1.',
       );
@@ -38,6 +41,7 @@ export function podesavanja(okruzenje: Okruzenje = process.env) {
   return {
     produkcija,
     baza,
+    ...(adresaBaze ? { adresaBaze } : {}),
     posrednik,
     bezbedanKolacic: produkcija || okruzenje.SECURE_COOKIE === '1',
   };

@@ -4,3 +4,6 @@ dist/
 playwright-report/
 test-results/
 .agents/
+.env
+.env.*
+!.env.example

@@ -1,4 +1,5 @@
-import type { DatabaseSync } from 'node:sqlite';
+import type { Upiti } from './veza.js';
+import { upisiTreninge } from './db.js';
 import type { Plan, Training } from '../shared/contracts.js';
 import {
   daysBetween,
@@ -9,24 +10,8 @@ import {
   validDate,
 } from '../shared/logic.js';
 
-export function prilagodi(
-  db: DatabaseSync,
-  readPlan: () => Omit<Plan, 'treninzi'>,
-  input: Record<string, unknown>,
-  fail: (status: number, message: string) => never,
-) {
-  db.exec('BEGIN IMMEDIATE');
-  try {
-    updatePlan(db, readPlan(), input, fail);
-    db.exec('COMMIT');
-  } catch (error) {
-    db.exec('ROLLBACK');
-    throw error;
-  }
-}
-
-function updatePlan(
-  db: DatabaseSync,
+export async function prilagodi(
+  db: Upiti,
   plan: Omit<Plan, 'treninzi'>,
   input: Record<string, unknown>,
   fail: (status: number, message: string) => never,
@@ -83,17 +68,19 @@ function updatePlan(
   if (tempo !== plan.tempo) {
     const baseline = Math.round((plan.tempo + 1) * 60);
     const offset = Math.round(tempo * 60) - Math.round(plan.tempo * 60);
-    db.prepare(
-      `UPDATE treninzi SET
+    await db
+      .prepare(
+        `UPDATE treninzi SET
       trajanje = ROUND(plan_km * (COALESCE(ciljni_tempo, ?) + ?) / 60),
       ciljni_tempo = COALESCE(ciljni_tempo, ?) + ?
       WHERE plan_id = ? AND datum > ? AND zavrsen = 0 AND plan_km > 0`,
-    ).run(baseline, offset, baseline, offset, plan.id, current);
+      )
+      .run(baseline, offset, baseline, offset, plan.id, current);
   }
   if (recreate) {
-    const stored = db
+    const stored = await db
       .prepare('SELECT * FROM treninzi WHERE plan_id = ? AND datum > ?')
-      .all(plan.id, current) as (Training & { rucni_termin: number })[];
+      .all<Training & { rucni_termin: number }>(plan.id, current);
     if (
       stored.some(
         (item) =>
@@ -141,12 +128,12 @@ function updatePlan(
         item.nedelja,
         (newVolume.get(item.nedelja) ?? 0) + Math.round(item.plan_km * 10),
       );
-    db.prepare(
-      'DELETE FROM treninzi WHERE plan_id = ? AND datum > ? AND zavrsen = 0 AND plan_km > 0 AND rucni_termin = 0',
-    ).run(plan.id, current);
-    const insert =
-      db.prepare(`INSERT INTO treninzi (plan_id, datum, nedelja, tip, trajanje, plan_km, ciljni_tempo)
-      VALUES (?, ?, ?, ?, ?, ?, ?)`);
+    await db
+      .prepare(
+        'DELETE FROM treninzi WHERE plan_id = ? AND datum > ? AND zavrsen = 0 AND plan_km > 0 AND rucni_termin = 0',
+      )
+      .run(plan.id, current);
+    const treninzi: typeof generated = [];
     for (const item of generated) {
       const distance = Math.round(item.plan_km * 10);
       const total = newVolume.get(item.nedelja) ?? distance;
@@ -156,19 +143,16 @@ function updatePlan(
             total,
         ) / 10;
       if (!km) continue;
-      insert.run(
-        plan.id,
-        item.datum,
-        item.nedelja,
-        item.tip,
-        Math.round((km * item.ciljni_tempo) / 60),
-        km,
-        item.ciljni_tempo,
-      );
+      treninzi.push({
+        ...item,
+        plan_km: km,
+        trajanje: Math.round((km * item.ciljni_tempo) / 60),
+      });
     }
+    await upisiTreninge(db, plan.id, treninzi);
   }
   if (odmor) {
-    const removed = db
+    const removed = await db
       .prepare(
         `DELETE FROM treninzi WHERE id = (
       SELECT id FROM treninzi WHERE plan_id = ? AND datum > ? AND zavrsen = 0 AND plan_km > 0 ORDER BY datum LIMIT 1
@@ -178,7 +162,16 @@ function updatePlan(
     if (!removed.changes)
       fail(422, 'Nema budućeg treninga koji možeš da zameniš odmorom.');
   }
-  db.prepare(
-    'UPDATE planovi SET datum_trke = ?, tempo = ?, dani = ?, dana_nedeljno = ?, dugi_dan = ? WHERE id = ?',
-  ).run(datum_trke, tempo, JSON.stringify(dani), dani.length, longDay, plan.id);
+  await db
+    .prepare(
+      'UPDATE planovi SET datum_trke = ?, tempo = ?, dani = ?, dana_nedeljno = ?, dugi_dan = ? WHERE id = ?',
+    )
+    .run(
+      datum_trke,
+      tempo,
+      JSON.stringify(dani),
+      dani.length,
+      longDay,
+      plan.id,
+    );
 }

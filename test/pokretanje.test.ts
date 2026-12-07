@@ -45,3 +45,17 @@ test('produkcija zahteva postojeću apsolutnu bazu i poznatog posrednika', () =>
     rmSync(direktorijum, { recursive: true, force: true });
   }
 });
+
+test('produkcija sa PostgreSQL adresom može da radi bez SQLite datoteke', () => {
+  const adresaBaze = 'postgresql://localhost/maratontrener';
+  expect(
+    podesavanja({
+      NODE_ENV: 'production',
+      DATABASE_URL: adresaBaze,
+      TRUST_PROXY: 'loopback',
+    }),
+  ).toMatchObject({ adresaBaze, bezbedanKolacic: true });
+  expect(() => podesavanja({ DATABASE_URL: 'https://primer.rs' })).toThrow(
+    'Postgres',
+  );
+});

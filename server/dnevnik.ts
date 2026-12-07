@@ -1,4 +1,4 @@
-import type { DatabaseSync } from 'node:sqlite';
+import type { Baza } from './veza.js';
 import type { Dnevnik, Okrepa, Oporavak } from '../shared/contracts.js';
 import { today, validDate } from '../shared/logic.js';
 
@@ -10,20 +10,20 @@ const inRange = (value: unknown, min: number, max: number): value is number =>
   value <= max;
 
 export function makeDnevnik(
-  db: DatabaseSync,
+  db: Baza,
   fail: (status: number, message: string) => never,
 ) {
-  function read(user: number): Dnevnik {
-    const oporavak = db
+  async function read(user: number): Promise<Dnevnik> {
+    const oporavak = await db
       .prepare(
         'SELECT datum, san, zamor, osecaj FROM oporavak WHERE korisnik_id = ? ORDER BY datum DESC',
       )
-      .all(user) as Oporavak[];
-    const prefs = db
+      .all<Oporavak>(user);
+    const prefs = await db
       .prepare(
         'SELECT okrepa, lista_trke FROM postavke_dnevnika WHERE korisnik_id = ?',
       )
-      .get(user) as { okrepa: string; lista_trke: string } | undefined;
+      .get<{ okrepa: string; lista_trke: string }>(user);
     return {
       oporavak,
       okrepa: prefs ? JSON.parse(prefs.okrepa) : defaultOkrepa,
@@ -72,7 +72,10 @@ export function makeDnevnik(
     return { trajanje, tecnost, energija };
   }
 
-  function write(user: number, changes: Record<string, unknown>): Dnevnik {
+  async function write(
+    user: number,
+    changes: Record<string, unknown>,
+  ): Promise<Dnevnik> {
     const { oporavak, okrepa, listaTrke } = changes;
     if (
       oporavak === undefined &&
@@ -97,29 +100,28 @@ export function makeDnevnik(
       fail(422, 'Lista može imati do 100 stavki dužine od 1 do 100 znakova.');
     const daily = oporavak?.map(recovery);
     const fuel = okrepa === undefined ? undefined : fueling(okrepa);
-    db.exec('BEGIN IMMEDIATE');
-    try {
+    await db.transakcija(async (db) => {
       if (daily?.length) {
         const save = db.prepare(`INSERT INTO oporavak VALUES (?, ?, ?, ?, ?)
           ON CONFLICT(korisnik_id, datum) DO UPDATE SET san = excluded.san, zamor = excluded.zamor, osecaj = excluded.osecaj`);
         for (const item of daily)
-          save.run(user, item.datum, item.san, item.zamor, item.osecaj);
+          await save.run(user, item.datum, item.san, item.zamor, item.osecaj);
       }
       if (fuel)
-        db.prepare(
-          `INSERT INTO postavke_dnevnika (korisnik_id, okrepa) VALUES (?, ?)
+        await db
+          .prepare(
+            `INSERT INTO postavke_dnevnika (korisnik_id, okrepa) VALUES (?, ?)
         ON CONFLICT(korisnik_id) DO UPDATE SET okrepa = excluded.okrepa`,
-        ).run(user, JSON.stringify(fuel));
+          )
+          .run(user, JSON.stringify(fuel));
       if (listaTrke !== undefined)
-        db.prepare(
-          `INSERT INTO postavke_dnevnika (korisnik_id, lista_trke) VALUES (?, ?)
+        await db
+          .prepare(
+            `INSERT INTO postavke_dnevnika (korisnik_id, lista_trke) VALUES (?, ?)
         ON CONFLICT(korisnik_id) DO UPDATE SET lista_trke = excluded.lista_trke`,
-        ).run(user, JSON.stringify(listaTrke));
-      db.exec('COMMIT');
-    } catch (error) {
-      db.exec('ROLLBACK');
-      throw error;
-    }
+          )
+          .run(user, JSON.stringify(listaTrke));
+    });
     return read(user);
   }
 

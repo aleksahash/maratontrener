@@ -1,5 +1,5 @@
 import { Router, type Request, type RequestHandler } from 'express';
-import type { DatabaseSync } from 'node:sqlite';
+import type { Baza, Upiti } from './veza.js';
 import type { Plan, Training } from '../shared/contracts.js';
 import {
   daysBetween,
@@ -69,22 +69,22 @@ function results(
 }
 
 export function makePlanovi(
-  db: DatabaseSync,
+  db: Baza,
   fail: (status: number, message: string) => never,
   json: RequestHandler,
   data: (req: Request) => Record<string, unknown>,
 ) {
   const ruter = Router({ caseSensitive: true, strict: true });
-  ruter.get('/planovi', (_req, res) => {
+  ruter.get('/planovi', async (_req, res) => {
     res.json(
-      db
+      await db
         .prepare(
           'SELECT id, ime, datum_trke, distanca FROM planovi WHERE vlasnik = ? ORDER BY id DESC',
         )
         .all('user:' + res.locals.user.id),
     );
   });
-  ruter.post('/planovi', json, (req, res) => {
+  ruter.post('/planovi', json, async (req, res) => {
     const user = res.locals.user;
     const { value, errors } = validatePlan({
       ...data(req),
@@ -94,7 +94,7 @@ export function makePlanovi(
       res.status(422).json({ errors });
       return;
     }
-    res.status(201).json({ id: savePlan(db, 'user:' + user.id, value) });
+    res.status(201).json({ id: await savePlan(db, 'user:' + user.id, value) });
   });
 
   const planPath = /^\/planovi\/(?<id>\d+)$/;
@@ -102,146 +102,170 @@ export function makePlanovi(
   const workoutPath = /^\/planovi\/(?<id>\d+)\/treninzi\/(?<trainingId>\d+)$/;
   const adjustmentPath = /^\/planovi\/(?<id>\d+)\/prilagodi$/;
   const param = (req: Request, naziv: string) => {
-    const vrednost = req.params[naziv];
-    if (typeof vrednost !== 'string') fail(404, 'Putanja nije pronađena.');
+    const vrednost = Number(req.params[naziv]);
+    if (!Number.isInteger(vrednost) || vrednost <= 0 || vrednost > 2147483647)
+      fail(404, 'Putanja nije pronađena.');
     return vrednost;
   };
-  function plan(id: string, userId: number) {
-    const row = db
-      .prepare('SELECT * FROM planovi WHERE id = ? AND vlasnik = ?')
-      .get(id, 'user:' + userId) as
-      (Omit<Plan, 'treninzi'> & { vlasnik: string }) | undefined;
+  async function plan(
+    upiti: Upiti,
+    id: number,
+    userId: number,
+    zakljucaj = false,
+  ) {
+    const row = await upiti
+      .prepare(
+        'SELECT * FROM planovi WHERE id = ? AND vlasnik = ?' +
+          (zakljucaj ? upiti.zakljucajRed : ''),
+      )
+      .get<Omit<Plan, 'treninzi'> & { vlasnik: string }>(id, 'user:' + userId);
     if (!row) fail(404, 'Plan nije pronađen.');
     return row;
   }
-  function workout(id: string, trainingId: string, userId: number) {
-    plan(id, userId);
-    const row = db
+  async function workout(upiti: Upiti, id: number, trainingId: number) {
+    const row = await upiti
       .prepare('SELECT * FROM treninzi WHERE id = ? AND plan_id = ?')
-      .get(trainingId, id) as Training | undefined;
+      .get<Training>(trainingId, id);
     if (!row) fail(404, 'Trening nije pronađen.');
     return row;
   }
-  ruter.get(planPath, (req, res) => {
+  ruter.get(planPath, async (req, res) => {
     const id = param(req, 'id');
-    const { vlasnik, ...row } = plan(id, res.locals.user.id);
+    const { vlasnik, ...row } = await plan(db, id, res.locals.user.id);
     res.json({
       ...row,
-      treninzi: db
+      treninzi: await db
         .prepare('SELECT * FROM treninzi WHERE plan_id = ? ORDER BY datum')
         .all(id),
     });
   });
-  ruter.patch(planPath, json, (req, res) => {
+  ruter.patch(planPath, json, async (req, res) => {
     const { ime } = data(req);
     const id = param(req, 'id');
-    plan(id, res.locals.user.id);
     const name = typeof ime === 'string' ? ime.trim() : '';
     if (!name || name.length > 60) fail(422, 'Unesi ime od 1 do 60 znakova.');
-    db.prepare('UPDATE planovi SET ime = ? WHERE id = ?').run(name, id);
+    const result = await db
+      .prepare('UPDATE planovi SET ime = ? WHERE id = ? AND vlasnik = ?')
+      .run(name, id, 'user:' + res.locals.user.id);
+    if (!result.changes) fail(404, 'Plan nije pronađen.');
     res.json({ ok: true });
   });
-  ruter.delete(planPath, (req, res) => {
-    const id = param(req, 'id');
-    plan(id, res.locals.user.id);
-    db.prepare('DELETE FROM planovi WHERE id = ?').run(id);
+  ruter.delete(planPath, async (req, res) => {
+    const result = await db
+      .prepare('DELETE FROM planovi WHERE id = ? AND vlasnik = ?')
+      .run(param(req, 'id'), 'user:' + res.locals.user.id);
+    if (!result.changes) fail(404, 'Plan nije pronađen.');
     res.json({ ok: true });
   });
-  ruter.post(adjustmentPath, json, (req, res) => {
-    prilagodi(
-      db,
-      () => plan(param(req, 'id'), res.locals.user.id),
-      data(req),
-      fail,
-    );
+  ruter.post(adjustmentPath, json, async (req, res) => {
+    const input = data(req);
+    await db.transakcija(async (tx) => {
+      const row = await plan(tx, param(req, 'id'), res.locals.user.id, true);
+      await prilagodi(tx, row, input, fail);
+    });
     res.json({ ok: true });
   });
-  ruter.post(workoutList, json, (req, res) => {
+  ruter.post(workoutList, json, async (req, res) => {
     const input = data(req);
     const id = param(req, 'id');
-    const row = plan(id, res.locals.user.id);
-    const date = today();
-    if (date < row.pocetak || date > row.datum_trke)
-      fail(422, 'Današnji datum je van plana.');
-    const values = results({ ...input, zavrsen: true }, { datum: date }, fail);
-    const result = db
-      .prepare(
-        `INSERT OR IGNORE INTO treninzi
-      (plan_id, datum, nedelja, tip, trajanje, plan_km, zavrsen, stvarno_km, stvarno_min, opcija, napor)
-      VALUES (?, ?, ?, 'Dodatna aktivnost', 0, 0, ?, ?, ?, ?, ?)`,
-      )
-      .run(
-        id,
-        date,
-        1 + Math.floor(daysBetween(row.pocetak, date) / 7),
-        ...values,
+    await db.transakcija(async (tx) => {
+      const row = await plan(tx, id, res.locals.user.id, true);
+      const date = today();
+      if (date < row.pocetak || date > row.datum_trke)
+        fail(422, 'Današnji datum je van plana.');
+      const values = results(
+        { ...input, zavrsen: true },
+        { datum: date },
+        fail,
       );
-    if (!result.changes)
-      fail(409, 'Današnji trening već postoji. Uredi ga u rasporedu.');
-    res.status(201).json({ ok: true });
-  });
-  ruter.patch(workoutPath, json, (req, res) => {
-    const input = data(req);
-    const id = param(req, 'id');
-    const trainingId = param(req, 'trainingId');
-    const item = workout(id, trainingId, res.locals.user.id);
-    if ('datum' in input) {
-      const row = plan(id, res.locals.user.id);
-      const { datum } = input;
-      if (
-        Object.keys(input).length !== 1 ||
-        !validDate(datum) ||
-        datum <= today() ||
-        datum < row.pocetak ||
-        datum >= row.datum_trke ||
-        item.datum <= today() ||
-        item.zavrsen !== 0 ||
-        item.plan_km <= 0
-      )
-        fail(
-          422,
-          'Možeš pomeriti samo budući zakazani trening na drugi budući dan pre trke.',
-        );
-      const updated = db
+      const result = await tx
         .prepare(
-          `UPDATE OR IGNORE treninzi SET datum = ?, nedelja = ?, rucni_termin = 1
-        WHERE id = ? AND datum = ? AND zavrsen = 0 AND EXISTS (
-          SELECT 1 FROM planovi WHERE id = ? AND vlasnik = ? AND datum_trke > ?
-        )`,
+          `INSERT INTO treninzi
+        (plan_id, datum, nedelja, tip, trajanje, plan_km, zavrsen, stvarno_km, stvarno_min, opcija, napor)
+        VALUES (?, ?, ?, 'Dodatna aktivnost', 0, 0, ?, ?, ?, ?, ?)
+        ON CONFLICT (plan_id, datum) DO NOTHING`,
         )
         .run(
-          datum,
-          1 + Math.floor(daysBetween(row.pocetak, datum) / 7),
-          trainingId,
-          item.datum,
           id,
-          'user:' + res.locals.user.id,
-          datum,
+          date,
+          1 + Math.floor(daysBetween(row.pocetak, date) / 7),
+          ...values,
         );
-      if (!updated.changes)
-        fail(
-          409,
-          'Trening je izmenjen ili izabrani datum više nije dostupan. Osveži raspored.',
-        );
-    } else {
-      const values = results(input, item, fail);
-      db.prepare(
-        'UPDATE treninzi SET zavrsen = ?, stvarno_km = ?, stvarno_min = ?, opcija = ?, napor = ? WHERE id = ?',
-      ).run(...values, trainingId);
-    }
-    res.json({ ok: true });
+      if (!result.changes)
+        fail(409, 'Današnji trening već postoji. Uredi ga u rasporedu.');
+    });
+    res.status(201).json({ ok: true });
   });
-  ruter.delete(workoutPath, (req, res) => {
+  ruter.patch(workoutPath, json, async (req, res) => {
+    const input = data(req);
     const id = param(req, 'id');
     const trainingId = param(req, 'trainingId');
-    const item = workout(id, trainingId, res.locals.user.id);
-    if (item.plan_km && req.query.zapis === '1') {
-      db.prepare(
-        "UPDATE treninzi SET zavrsen = 0, stvarno_km = NULL, stvarno_min = NULL, opcija = 'trcanje', napor = NULL WHERE id = ?",
-      ).run(trainingId);
-    } else {
-      db.prepare('DELETE FROM treninzi WHERE id = ?').run(trainingId);
-    }
+    await db.transakcija(async (tx) => {
+      const row = await plan(tx, id, res.locals.user.id, true);
+      const item = await workout(tx, id, trainingId);
+      if ('datum' in input) {
+        const { datum } = input;
+        if (
+          Object.keys(input).length !== 1 ||
+          !validDate(datum) ||
+          datum <= today() ||
+          datum < row.pocetak ||
+          datum >= row.datum_trke ||
+          item.datum <= today() ||
+          item.zavrsen !== 0 ||
+          item.plan_km <= 0
+        )
+          fail(
+            422,
+            'Možeš pomeriti samo budući zakazani trening na drugi budući dan pre trke.',
+          );
+        const updated = await tx
+          .prepare(
+            `UPDATE treninzi SET datum = ?, nedelja = ?, rucni_termin = 1
+          WHERE id = ? AND NOT EXISTS (
+            SELECT 1 FROM treninzi WHERE plan_id = ? AND datum = ? AND id <> ?
+          )`,
+          )
+          .run(
+            datum,
+            1 + Math.floor(daysBetween(row.pocetak, datum) / 7),
+            trainingId,
+            id,
+            datum,
+            trainingId,
+          );
+        if (!updated.changes)
+          fail(
+            409,
+            'Trening je izmenjen ili izabrani datum više nije dostupan. Osveži raspored.',
+          );
+      } else {
+        const values = results(input, item, fail);
+        await tx
+          .prepare(
+            'UPDATE treninzi SET zavrsen = ?, stvarno_km = ?, stvarno_min = ?, opcija = ?, napor = ? WHERE id = ?',
+          )
+          .run(...values, trainingId);
+      }
+    });
+    res.json({ ok: true });
+  });
+  ruter.delete(workoutPath, async (req, res) => {
+    const id = param(req, 'id');
+    const trainingId = param(req, 'trainingId');
+    await db.transakcija(async (tx) => {
+      await plan(tx, id, res.locals.user.id, true);
+      const item = await workout(tx, id, trainingId);
+      if (item.plan_km && req.query.zapis === '1') {
+        await tx
+          .prepare(
+            "UPDATE treninzi SET zavrsen = 0, stvarno_km = NULL, stvarno_min = NULL, opcija = 'trcanje', napor = NULL WHERE id = ?",
+          )
+          .run(trainingId);
+      } else {
+        await tx.prepare('DELETE FROM treninzi WHERE id = ?').run(trainingId);
+      }
+    });
     res.json({ ok: true });
   });
   ruter.all([planPath, workoutList, workoutPath, adjustmentPath], () =>

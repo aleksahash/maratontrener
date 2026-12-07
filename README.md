@@ -22,7 +22,7 @@ npm ci
 npm run dev
 ```
 
-Otvori adresu koju ispiše Vite, obično `http://127.0.0.1:5173`. Aplikacija koristi React i TypeScript, a server koristi Express i SQLite. Interfejs je u `src/`, server u `server/`, a zajednička pravila za plan i tempo u `shared/`.
+Otvori adresu koju ispiše Vite, obično `http://127.0.0.1:5173`. Aplikacija koristi React i TypeScript, a server koristi Express sa SQLite ili PostgreSQL bazom. Interfejs je u `src/`, server u `server/`, a zajednička pravila za plan i tempo u `shared/`.
 
 ## Provere
 
@@ -36,6 +36,18 @@ npm run test:e2e
 
 ## Pokretanje na serveru
 
-Posle `npm run build` pokreni `npm start`. Za lokalni rad koristi se `data/maraton.sqlite`. U produkciji postavi `NODE_ENV=production`, apsolutni `DB_PATH` na trajnom disku i `TRUST_PROXY` na adresu ili opseg HTTPS posrednika. Prvi put postavi `CREATE_DB=1`, pa ga ukloni kad baza nastane. Express port treba da bude dostupan samo posredniku.
+Posle `npm run build` pokreni `npm start`. Lokalni SQLite koristi `data/maraton.sqlite`. U produkciji postavi `NODE_ENV=production` i `TRUST_PROXY` na adresu ili opseg HTTPS posrednika. Uz SQLite koristi apsolutni `DB_PATH` na trajnom disku. Prvi put postavi `CREATE_DB=1`, pa ga ukloni kad baza nastane. Express port treba da bude dostupan samo posredniku.
 
 Pre migracije postojeće baze server pravi kopiju sa nastavkom `.pre-v...sqlite`. Čuvaj i posebnu rezervnu kopiju baze. Za komercijalnu upotrebu prognoze važe [uslovi Open-Meteo servisa](https://open-meteo.com/en/terms).
+
+## Supabase
+
+Server koristi PostgreSQL kada je podešen `DATABASE_URL`. Na Supabase-u može da koristi direktnu vezu ili **Session pooler**. Za proveru TLS sertifikata postavi `SUPABASE_CA_FILE` na putanju do CA sertifikata iz Supabase podešavanja. Sesije i postojeće lozinke i dalje obrađuje Express.
+
+Na novoj bazi pokreni SQL migracije iz `supabase/migrations/` redom. Za server koristi ulogu `maraton_app` sa zasebnom lozinkom. Adresa za prijavu kroz Session pooler ima korisnika `maraton_app.<project-ref>`. `DATABASE_URL` i lozinke pripadaju podešavanjima servera. Lokalno možeš da postaviš `MARATON_ENV_FILE` na putanju do privatnog fajla sa tim vrednostima.
+
+Postojeće SQLite podatke možeš jednom da preneseš u praznu Supabase bazu. Za prenos koristi administratorsku vezu. Skripta čita SQLite bazu bez izmena, prebacuje naloge, planove, treninge i dnevnik u jednoj transakciji i preskače stare sesije.
+
+```sh
+npx tsx --env-file=/putanja/do/supabase-admin.env scripts/prenesi-sqlite.ts data/maraton.sqlite
+```

@@ -1,6 +1,6 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { DatabaseSync } from 'node:sqlite';
+import type { Baza, Upiti } from './veza.js';
 import type { Request } from 'express';
 
 const sessionSeconds = 7 * 86400;
@@ -26,7 +26,7 @@ export const profile = (user: User | undefined | null) =>
     ? { korisnicko_ime: user.korisnicko_ime, ime: user.ime, email: user.email }
     : { korisnicko_ime: user?.korisnicko_ime ?? null };
 export function createAuth(
-  db: DatabaseSync,
+  db: Baza,
   fail: (status: number, message: string) => never,
   bezbedanKolacic = false,
 ) {
@@ -76,7 +76,7 @@ export function createAuth(
       if (++unos.broj > granica) fail(429, 'Previše pokušaja. Sačekaj minut.');
     }
   }
-  function current(req: IncomingMessage) {
+  async function current(req: IncomingMessage) {
     const token = session(req);
     if (!token) return null;
     return db
@@ -84,12 +84,14 @@ export function createAuth(
         `SELECT k.id, k.korisnicko_ime, k.email, k.ime FROM sesije s JOIN korisnici k
       ON k.id = s.korisnik_id WHERE s.token_hash = ? AND s.istice > ?`,
       )
-      .get(hash(token), Date.now()) as User | undefined;
+      .get<User>(hash(token), Date.now());
   }
-  function revoke(req: IncomingMessage) {
+  async function revoke(db: Upiti, req: IncomingMessage) {
     const token = session(req);
     if (token)
-      db.prepare('DELETE FROM sesije WHERE token_hash = ?').run(hash(token));
+      await db
+        .prepare('DELETE FROM sesije WHERE token_hash = ?')
+        .run(hash(token));
   }
   async function authenticate(
     req: Request,
@@ -124,15 +126,15 @@ export function createAuth(
     } else if (!/^[a-z0-9_.-]{3,32}$/.test(username)) {
       fail(422, 'Korisničko ime mora imati 3–32 znaka (a–z, 0–9, _, . ili -).');
     }
-    const existing = (
-      byEmail
-        ? db.prepare('SELECT * FROM korisnici WHERE email = ?').get(email)
-        : db
-            .prepare(
-              'SELECT * FROM korisnici WHERE korisnicko_ime = ? AND email IS NULL',
-            )
-            .get(username)
-    ) as (User & { lozinka_hash: string }) | undefined;
+    const existing = await (byEmail
+      ? db
+          .prepare('SELECT * FROM korisnici WHERE email = ?')
+          .get<User & { lozinka_hash: string }>(email)
+      : db
+          .prepare(
+            'SELECT * FROM korisnici WHERE korisnicko_ime = ? AND email IS NULL',
+          )
+          .get<User & { lozinka_hash: string }>(username));
     const salt = register
       ? randomBytes(16).toString('hex')
       : (existing?.lozinka_hash.split(':')[0] ?? dummySalt);
@@ -152,24 +154,24 @@ export function createAuth(
           ? 'E-pošta ili lozinka nisu ispravne.'
           : 'Korisničko ime ili lozinka nisu ispravni.',
       );
-    db.exec('BEGIN IMMEDIATE');
-    try {
+    const token = randomBytes(32).toString('hex');
+    const user = await db.transakcija(async (db) => {
       let user: User | undefined = existing;
       if (register) {
         const name = byEmail
           ? 'email-' + randomBytes(12).toString('hex')
           : username;
-        const created = db
+        const created = await db
           .prepare(
-            'INSERT OR IGNORE INTO korisnici (korisnicko_ime, lozinka_hash, email, ime) VALUES (?, ?, ?, ?)',
+            'INSERT INTO korisnici (korisnicko_ime, lozinka_hash, email, ime) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING RETURNING id',
           )
-          .run(
+          .get<{ id: number }>(
             name,
             salt + ':' + key.toString('hex'),
             byEmail ? email : null,
             byEmail ? displayName : null,
           );
-        if (!created.changes)
+        if (!created)
           fail(
             409,
             byEmail
@@ -177,39 +179,32 @@ export function createAuth(
               : 'Korisničko ime je zauzeto.',
           );
         user = {
-          id: Number(created.lastInsertRowid),
+          id: created.id,
           korisnicko_ime: name,
           email: byEmail ? email : null,
           ime: byEmail ? displayName : null,
         };
         const previous = legacy(req);
         if (previous)
-          db.prepare('UPDATE planovi SET vlasnik = ? WHERE vlasnik = ?').run(
-            'user:' + user.id,
-            previous,
-          );
+          await db
+            .prepare('UPDATE planovi SET vlasnik = ? WHERE vlasnik = ?')
+            .run('user:' + user.id, previous);
       }
-      revoke(req);
-      const token = randomBytes(32).toString('hex');
-      db.prepare('DELETE FROM sesije WHERE istice <= ?').run(Date.now());
+      await revoke(db, req);
+      await db.prepare('DELETE FROM sesije WHERE istice <= ?').run(Date.now());
       if (!user) fail(401, 'Podaci za prijavu nisu ispravni.');
-      db.prepare('INSERT INTO sesije VALUES (?, ?, ?)').run(
-        hash(token),
-        user.id,
-        Date.now() + sessionSeconds * 1000,
-      );
-      db.exec('COMMIT');
-      const cookies = [setCookie('maraton_session', token, sessionSeconds)];
-      if (register) cookies.push(setCookie('maraton', '', 0));
-      res.setHeader('Set-Cookie', cookies);
-      return profile(user);
-    } catch (error) {
-      db.exec('ROLLBACK');
-      throw error;
-    }
+      await db
+        .prepare('INSERT INTO sesije VALUES (?, ?, ?)')
+        .run(hash(token), user.id, Date.now() + sessionSeconds * 1000);
+      return user;
+    });
+    const cookies = [setCookie('maraton_session', token, sessionSeconds)];
+    if (register) cookies.push(setCookie('maraton', '', 0));
+    res.setHeader('Set-Cookie', cookies);
+    return profile(user);
   }
-  function logout(req: IncomingMessage, res: ServerResponse) {
-    revoke(req);
+  async function logout(req: IncomingMessage, res: ServerResponse) {
+    await revoke(db, req);
     res.setHeader('Set-Cookie', setCookie('maraton_session', '', 0));
   }
   return { current, authenticate, logout };

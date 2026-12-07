@@ -1,8 +1,10 @@
 import express from 'express';
+import { existsSync } from 'node:fs';
 import type { ErrorRequestHandler, Request } from 'express';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { DatabaseSync } from 'node:sqlite';
 import { createAuth, profile } from './auth.js';
+import { postgres, sqlite, type Baza } from './veza.js';
 import { openDatabase } from './db.js';
 import { makeDnevnik } from './dnevnik.js';
 import { makePlanovi } from './planovi.js';
@@ -28,14 +30,15 @@ function data(req: Request): Record<string, unknown> {
 }
 
 export function makeServer(
-  db: DatabaseSync,
+  db: DatabaseSync | Baza,
   clientPath = fileURLToPath(new URL('../client', import.meta.url)),
   postavke = podesavanja(),
 ) {
   const app = express();
   const api = express.Router({ caseSensitive: true, strict: true });
-  const auth = createAuth(db, fail, postavke.bezbedanKolacic);
-  const dnevnik = makeDnevnik(db, fail);
+  const veza = 'transakcija' in db ? db : sqlite(db);
+  const auth = createAuth(veza, fail, postavke.bezbedanKolacic);
+  const dnevnik = makeDnevnik(veza, fail);
   app.disable('x-powered-by');
   app.set('trust proxy', postavke.posrednik ?? false);
   app.set('case sensitive routing', true);
@@ -73,13 +76,13 @@ export function makeServer(
   app.get('/registracija', (_req, res) => {
     res.redirect('/prijava?mode=registracija');
   });
-  api.get(['/nalog', '/profil'], (req, res) => {
-    res.json(profile(auth.current(req)));
+  api.get(['/nalog', '/profil'], async (req, res) => {
+    res.json(profile(await auth.current(req)));
   });
   api.post('/profil', json, async (req, res) => {
     const { radnja, ...credentials } = data(req);
     if (radnja === 'odjava') {
-      auth.logout(req, res);
+      await auth.logout(req, res);
       res.json({ ok: true });
     } else if (radnja === 'prijava' || radnja === 'registracija') {
       res.json(
@@ -94,9 +97,9 @@ export function makeServer(
       fail(422, 'Izaberi radnju za nalog.');
     }
   });
-  api.post('/odjava', json, (req, res) => {
+  api.post('/odjava', json, async (req, res) => {
     data(req);
-    auth.logout(req, res);
+    await auth.logout(req, res);
     res.json({ ok: true });
   });
   api.post(['/prijava', '/registracija'], json, async (req, res) => {
@@ -109,30 +112,34 @@ export function makeServer(
       ),
     );
   });
-  api.use((req, res, next) => {
-    const user = auth.current(req);
+  api.use(async (req, res, next) => {
+    const user = await auth.current(req);
     if (!user) fail(401, 'Prijavi se da bi sačuvao i pregledao svoje planove.');
     res.locals.user = user;
     next();
   });
-  api.get('/dnevnik', (_req, res) => {
-    res.json(dnevnik.read(res.locals.user.id));
+  api.get('/dnevnik', async (_req, res) => {
+    res.json(await dnevnik.read(res.locals.user.id));
   });
-  api.put('/dnevnik', json, (req, res) => {
-    res.json(dnevnik.write(res.locals.user.id, data(req)));
+  api.put('/dnevnik', json, async (req, res) => {
+    res.json(await dnevnik.write(res.locals.user.id, data(req)));
   });
-  api.put('/dnevnik/oporavak', json, (req, res) => {
-    res.json(dnevnik.write(res.locals.user.id, { oporavak: [data(req)] }));
-  });
-  api.put('/dnevnik/okrepa', json, (req, res) => {
-    res.json(dnevnik.write(res.locals.user.id, { okrepa: data(req) }));
-  });
-  api.put('/dnevnik/lista-trke', json, (req, res) => {
+  api.put('/dnevnik/oporavak', json, async (req, res) => {
     res.json(
-      dnevnik.write(res.locals.user.id, { listaTrke: data(req).listaTrke }),
+      await dnevnik.write(res.locals.user.id, { oporavak: [data(req)] }),
     );
   });
-  api.use(makePlanovi(db, fail, json, data));
+  api.put('/dnevnik/okrepa', json, async (req, res) => {
+    res.json(await dnevnik.write(res.locals.user.id, { okrepa: data(req) }));
+  });
+  api.put('/dnevnik/lista-trke', json, async (req, res) => {
+    res.json(
+      await dnevnik.write(res.locals.user.id, {
+        listaTrke: data(req).listaTrke,
+      }),
+    );
+  });
+  api.use(makePlanovi(veza, fail, json, data));
   api.use(() => fail(404, 'Putanja nije pronađena.'));
   app.use('/api', api);
   app.use(express.static(clientPath, { index: false, redirect: false }));
@@ -190,14 +197,27 @@ if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
+  if (
+    !process.env.DATABASE_URL &&
+    !process.env.DB_PATH &&
+    existsSync('.env.local')
+  )
+    process.loadEnvFile('.env.local');
+  if (process.env.MARATON_ENV_FILE)
+    process.loadEnvFile(process.env.MARATON_ENV_FILE);
   const postavke = podesavanja();
   const host = process.env.HOST ?? '127.0.0.1';
   const port = Number(process.env.PORT ?? 3000);
-  const db = openDatabase(postavke.baza);
+  const db = postavke.adresaBaze
+    ? await postgres(postavke.adresaBaze, process.env.SUPABASE_CA_FILE)
+    : sqlite(openDatabase(postavke.baza));
   const server = makeServer(db, undefined, postavke).listen(port, host, () =>
     console.log(`Maratontrener · http://${host}:${port}`),
   );
-  const stop = () => server.close(() => db.close());
+  const stop = () =>
+    server.close(() => {
+      void Promise.resolve(db.close()).catch(console.error);
+    });
   process.once('SIGINT', stop);
   process.once('SIGTERM', stop);
 }
