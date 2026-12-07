@@ -1,12 +1,32 @@
 import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Activity, ArrowRight, ArrowUpRight, CalendarRange, CloudSun, FileText, Gauge, House, ListChecks, Plus, UserRound } from 'lucide-react';
+import { Activity, ArrowRight, ArrowUpRight, CalendarRange, CloudSun, FileText, Gauge, House, ListChecks, Moon, Plus, Sun, UserRound } from 'lucide-react';
 import { api, message } from './api.js';
 import { Naslovna } from './produkt/Naslovna.js';
 import { Ulaz, type Profil } from './produkt/Ulaz.js';
 import './fonts.css';
 import './produkt/izgled.css';
 import './produkt/javni-deo.css';
+import './produkt/tema.css';
+
+type Tema = 'svetla' | 'tamna';
+const kljucTeme = 'maraton-tema';
+function sacuvanaTema(): Tema | null {
+  try {
+    const vrednost = localStorage.getItem(kljucTeme);
+    return vrednost === 'svetla' || vrednost === 'tamna' ? vrednost : null;
+  } catch { return null; }
+}
+const sistemskaTema = () => window.matchMedia('(prefers-color-scheme: dark)').matches ? 'tamna' : 'svetla';
+document.documentElement.dataset.tema = sacuvanaTema() ?? sistemskaTema();
+
+function PrekidacTeme({ tema, promeni }: { tema: Tema; promeni: () => void }) {
+  const naziv = tema === 'tamna' ? 'Uključi svetlu temu' : 'Uključi tamnu temu';
+  return <button className="tema-dugme" type="button" onClick={promeni} aria-label={naziv} title={naziv}>
+    {tema === 'tamna' ? <Sun size={19} aria-hidden="true" /> : <Moon size={19} aria-hidden="true" />}
+    <span>{naziv}</span>
+  </button>;
+}
 
 const Pregled = lazy(() => import('./produkt/Pregled.js').then(modul => ({ default: modul.Pregled })));
 const Dnevnik = lazy(() => import('./produkt/Dnevnik.js').then(modul => ({ default: modul.Dnevnik })));
@@ -55,7 +75,7 @@ const javneVeze = [
   ['/#pitanja', 'Česta pitanja'],
 ] as const;
 
-function GlavnaTraka({ prijavljen }: { prijavljen: boolean }) {
+function GlavnaTraka({ prijavljen, tema, promeniTemu }: { prijavljen: boolean; tema: Tema; promeniTemu: () => void }) {
   const [otvoren, setOtvoren] = useState(false);
   const navigacija = useRef<HTMLElement>(null);
   const dugme = useRef<HTMLButtonElement>(null);
@@ -84,6 +104,7 @@ function GlavnaTraka({ prijavljen }: { prijavljen: boolean }) {
       <nav className="javne-kontrole" aria-label="Glavna navigacija" ref={navigacija}
         onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOtvoren(false); }}>
         <a className="javna-prijava" href={prijavljen ? '/dashboard' : '/prijava'}>{prijavljen ? 'Moj pregled' : 'Prijava'}<ArrowUpRight size={16} aria-hidden="true" /></a>
+        <PrekidacTeme tema={tema} promeni={promeniTemu} />
         <button ref={dugme} className="javni-meni-dugme" type="button" aria-expanded={otvoren} aria-controls="javni-meni"
           onClick={() => setOtvoren(!otvoren)}>
           <span className="meni-crte" aria-hidden="true"><i /><i /><i /></span><span>Meni</span>
@@ -111,6 +132,23 @@ function Podnozje({ prijavljen }: { prijavljen: boolean }) {
 
 function App() {
   const radnaNavigacija = useRef<HTMLElement>(null);
+  const [izborTeme, postaviIzborTeme] = useState<Tema | null>(sacuvanaTema);
+  const [temaSistema, postaviTemuSistema] = useState<Tema>(sistemskaTema);
+  const tema = izborTeme ?? temaSistema;
+  useEffect(() => {
+    document.documentElement.dataset.tema = tema;
+  }, [tema]);
+  useEffect(() => {
+    const mediji = window.matchMedia('(prefers-color-scheme: dark)');
+    const promena = () => postaviTemuSistema(mediji.matches ? 'tamna' : 'svetla');
+    mediji.addEventListener('change', promena);
+    return () => mediji.removeEventListener('change', promena);
+  }, []);
+  function promeniTemu() {
+    const sledeca = tema === 'tamna' ? 'svetla' : 'tamna';
+    postaviIzborTeme(sledeca);
+    try { localStorage.setItem(kljucTeme, sledeca); } catch { /* Izbor važi dok je stranica otvorena. */ }
+  }
   const [stanje, setStanje] = useState<{ profil: Profil | null; greska: string; ucitavanje: boolean }>({
     profil: null, greska: '', ucitavanje: true,
   });
@@ -172,9 +210,10 @@ function App() {
           <a key={url} href={url} aria-current={url === putanja ? 'page' : undefined}><Ikona size={20} aria-hidden="true" />{naziv}</a>)}
         </nav>
         <a className="dugme novi-precica" href="/novi-plan"><Plus size={19} /> Novi plan</a>
-        <a className="nalog-precica" href="/prijava"><UserRound size={20} aria-hidden="true" /> Moj nalog</a>
+        <PrekidacTeme tema={tema} promeni={promeniTemu} />
+        <a className="nalog-precica" href="/prijava" aria-label="Moj nalog"><UserRound size={20} aria-hidden="true" /> Moj nalog</a>
       </aside>{glavno}</div> : <>
-      <GlavnaTraka prijavljen={prijavljen} />{glavno}
+      <GlavnaTraka prijavljen={prijavljen} tema={tema} promeniTemu={promeniTemu} />{glavno}
       <Podnozje prijavljen={prijavljen} />
     </>}
   </>;
