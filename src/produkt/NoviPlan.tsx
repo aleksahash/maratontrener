@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { ArrowLeft, ArrowRight, Check, Flag } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { ApiError, api, message, planLink } from '../api.js';
-import { addDays, DAYS, daysBetween, formatDate, generatePlan, LEVELS, RACES, today, validDate, validatePlan } from '../../shared/logic.js';
+import { addDays, DAYS, daysBetween, generatePlan, LEVELS, RACES, today, validDate, validatePlan } from '../../shared/logic.js';
 import { formatTime } from '../../shared/pace.js';
+import { PregledNovogPlana, RezimeNovogPlana } from './PregledNovogPlana.js';
 import './raspored.css';
 import './novi-plan.css';
 
@@ -166,22 +167,7 @@ export function NoviPlan() {
               {dani.filter(dan => termini.includes(dan)).map(dan => <option key={dan} value={dan}>{DAYS[dan]}</option>)}
             </select></label>
           </>}
-          {zaPregled && <>
-            <dl className="mt-novi-podaci">
-              <div><dt>Trka</dt><dd>{trka?.label}, {formatDate(zaPregled.datum_trke)}</dd></div>
-              <div><dt>Trenutna forma</dt><dd>{nazivNivoa} · {formatTime(minuti * 60)} min/km · {zaPregled.km_odjednom.toLocaleString('sr-Latn-RS')} km odjednom</dd></div>
-              <div><dt>Dani treninga</dt><dd>{dani.filter(dan => termini.includes(dan)).map(dan => DAYS[dan]).join(', ')}</dd></div>
-              <div><dt>Duže trčanje</dt><dd>{DAYS[zaPregled.dugi_dan]}</dd></div>
-            </dl>
-            <h3>Prva nedelja treninga</h3>
-            <ul className="mt-novi-treninzi">
-              {prvaNedelja.map(trening => <li key={trening.datum}>
-                <time dateTime={trening.datum}>{formatDate(trening.datum)}</time>
-                <span>{trening.tip}</span>
-                <strong>{trening.plan_km.toLocaleString('sr-Latn-RS')} km</strong>
-              </li>)}
-            </ul>
-          </>}
+          {zaPregled && <PregledNovogPlana plan={zaPregled} treninzi={prvaNedelja} nazivNivoa={nazivNivoa} />}
         </section>
         {Object.keys(greske).length > 0 && <div className="mt-rad-greska mt-novi-greska" role="alert" tabIndex={-1} ref={prijavaGreske}>
           <ul>{Object.values(greske).map(greska => <li key={greska}>{greska}</li>)}</ul>
@@ -196,15 +182,7 @@ export function NoviPlan() {
           </button>
         </div>
       </form>
-      <aside className="mt-novi-rezime" aria-labelledby="novi-rezime">
-        <h2 id="novi-rezime"><Flag size={21} aria-hidden="true" /> {trka?.label ?? 'Tvoja trka'}</h2>
-        <dl>
-          <div><dt>Nedelje pripreme</dt><dd>{nedelje ?? '—'}</dd></div>
-          <div><dt>Treninzi nedeljno</dt><dd>{termini.length || '—'}</dd></div>
-          <div><dt>Procenjeno vreme na cilju</dt><dd>{procena}</dd></div>
-        </dl>
-        {minimum !== undefined && <p>Za izabrani nivo potrebno je najmanje {minimum} nedelja pripreme.</p>}
-      </aside>
+      <RezimeNovogPlana trka={trka?.label} nedelje={nedelje} brojTreninga={termini.length} procena={procena} minimum={minimum} />
     </div>
   </section>;
 }
