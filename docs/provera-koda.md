@@ -2,6 +2,8 @@
 
 Provereno 7. decembra 2026. Maratontrener je javna Express aplikacija sa React klijentom, SQLite bazom i lokalnim pregledom dokumenata. Za procenu opterećenja pretpostavljen je jedan Node proces iza HTTPS posrednika i mali broj istovremenih korisnika. Pregledani su server, deljena pravila, ekrani, testovi, konfiguracija, zavisnosti i upotreba fajlova u repozitorijumu. Nije proverena stvarna produkciona konfiguracija.
 
+**Stanje posle ispravki:** Stavke 1–11 su obrađene. Produkciono pokretanje i prijava su učvršćeni, baza ima verzionisane migracije i kopiju pre nadogradnje, putanje i pravila statusa su deljeni, beležnica i rute planova su razdvojene, veliki ekrani imaju izdvojene delove, a svetla i tamna tema koriste zajedničke tokene za ponavljane površine. GitHub CI pokreće typecheck, Vitest, build i Playwright. Ostatak teksta čuva prvobitne nalaze i razloge za promene; brojevi redova se odnose na stanje pre ispravki. Stvarna produkciona konfiguracija i rad GitHub CI-ja proveravaju se pri postavljanju i prvom pokretanju toka.
+
 ## Mora da se ispravi pre ozbiljnije javne upotrebe
 
 1. **Prijava ograničava sve korisnike zajedno** (`server/auth.ts:19-43`). Brojač pokušaja koristi `req.socket.remoteAddress`, pa iza jednog obrnutog posrednika svi korisnici mogu deliti limit od 12 pokušaja u minutu. Istovremeno se obrađuju najviše dve provere lozinke, a treća odmah dobija 429. Koristiti adresu iz *pouzdanog* posrednika i proveriti limit po adresi i nalogu; skupu proveru lozinke rasporediti tako da nekoliko istovremenih prijava ne blokira sve korisnike. Dodati test koji simulira posrednika i istovremene prijave.
