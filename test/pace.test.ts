@@ -5,26 +5,37 @@ describe('race pace', () => {
   it('uses the full certified marathon distance and reaches the exact finish time', () => {
     const result = calculatePace(42.195, 3 * 3600 + 30 * 60, 5);
     expect(formatTime(result.pace)).toBe('4:59');
-    expect(result.splits.at(-1)).toEqual({ distance: 42.195, elapsed: 12600, segment: 655 });
+    expect(result.splits.at(-1)).toEqual({
+      distance: 42.195,
+      elapsed: 12600,
+      segment: 655,
+    });
   });
 
   it('keeps exact whole-distance finishes unique and segment times consistent', () => {
     const result = calculatePace(5, 1502, 1);
     expect(result.splits).toHaveLength(5);
-    expect(result.splits.reduce((sum, split) => sum + split.segment, 0)).toBe(1502);
+    expect(result.splits.reduce((sum, split) => sum + split.segment, 0)).toBe(
+      1502,
+    );
   });
 
-  it.each([21.0975, 42.195])('keeps exact certified distance and finish with a faster second half over %s km', distance => {
-    const goal = 12601;
-    const result = calculatePace(distance, goal, 5, 'brzi-finis');
-    const even = calculatePace(distance, goal, 5);
+  it.each([21.0975, 42.195])(
+    'keeps exact certified distance and finish with a faster second half over %s km',
+    (distance) => {
+      const goal = 12601;
+      const result = calculatePace(distance, goal, 5, 'brzi-finis');
+      const even = calculatePace(distance, goal, 5);
 
-    expect(result.firstHalf).toBe(6427);
-    expect(result.secondHalf).toBe(6174);
-    expect(result.splits[0].elapsed).toBeGreaterThan(even.splits[0].elapsed);
-    expect(result.splits.at(-1)).toMatchObject({ distance, elapsed: goal });
-    expect(result.splits.reduce((sum, split) => sum + split.segment, 0)).toBe(goal);
-  });
+      expect(result.firstHalf).toBe(6427);
+      expect(result.secondHalf).toBe(6174);
+      expect(result.splits[0].elapsed).toBeGreaterThan(even.splits[0].elapsed);
+      expect(result.splits.at(-1)).toMatchObject({ distance, elapsed: goal });
+      expect(result.splits.reduce((sum, split) => sum + split.segment, 0)).toBe(
+        goal,
+      );
+    },
+  );
 
   it('calculates the exact change of pace at halfway even when it falls inside an interval', () => {
     const result = calculatePace(10, 1500, 3, 'brzi-finis');

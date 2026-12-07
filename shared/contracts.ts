@@ -21,9 +21,18 @@ export type Training = {
   opcija: 'trcanje' | 'cucnjevi';
 };
 
-export type Oporavak = { datum: string; san: number; zamor: number; osecaj: number };
+export type Oporavak = {
+  datum: string;
+  san: number;
+  zamor: number;
+  osecaj: number;
+};
 export type Okrepa = { trajanje: number; tecnost: number; energija: number };
-export type Dnevnik = { oporavak: Oporavak[]; okrepa: Okrepa; listaTrke: string[] };
+export type Dnevnik = {
+  oporavak: Oporavak[];
+  okrepa: Okrepa;
+  listaTrke: string[];
+};
 
 export type Plan = PlanSummary & {
   nivo: string;

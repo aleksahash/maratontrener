@@ -1,7 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { test, expect } from '@playwright/test';
 
-test('mobilni meni, česta pitanja i prenos distance i vremena u kalkulator', async ({ page }) => {
+test('mobilni meni, česta pitanja i prenos distance i vremena u kalkulator', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 375, height: 850 });
   await page.goto('/');
   const meni = page.getByRole('button', { name: 'Meni', exact: true });
@@ -9,35 +11,53 @@ test('mobilni meni, česta pitanja i prenos distance i vremena u kalkulator', as
   await page.keyboard.press('Enter');
   await expect(meni).toHaveAttribute('aria-expanded', 'true');
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'Izaberi distancu', exact: true })).toBeFocused();
+  await expect(
+    page.getByRole('link', { name: 'Izaberi distancu', exact: true }),
+  ).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(meni).toBeFocused();
   await expect(meni).toHaveAttribute('aria-expanded', 'false');
   await meni.click();
-  await page.getByRole('navigation', { name: 'Glavna navigacija' }).getByRole('link', { name: 'Česta pitanja' }).click();
+  await page
+    .getByRole('navigation', { name: 'Glavna navigacija' })
+    .getByRole('link', { name: 'Česta pitanja' })
+    .click();
   await expect(page).toHaveURL(/#pitanja$/);
   await expect(meni).toHaveAttribute('aria-expanded', 'false');
   await page.getByText('Da li mi je potreban nalog?', { exact: true }).click();
-  await expect(page.getByText(/Za čuvanje plana, rezultata i oporavka potrebna je prijava/)).toBeVisible();
+  await expect(
+    page.getByText(
+      /Za čuvanje plana, rezultata i oporavka potrebna je prijava/,
+    ),
+  ).toBeVisible();
   await page.getByRole('button', { name: /21,1 km Polumaraton/ }).click();
   const vreme = page.locator('#brzo-vreme');
   await vreme.fill('1:45:29');
   await expect(page.getByText('5:00 min/km', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Pogledaj sva međuvremena' }).click();
-  await expect(page.getByRole('combobox', { name: 'Distanca', exact: true })).toHaveValue('21.0975');
+  await expect(
+    page.getByRole('combobox', { name: 'Distanca', exact: true }),
+  ).toHaveValue('21.0975');
   await expect(page.getByLabel('Ciljno vreme')).toHaveValue('1:45:29');
 });
 
-test('javni prikaz, registracija, odjava i povratak prijavom e-poštom', async ({ page }) => {
+test('javni prikaz, registracija, odjava i povratak prijavom e-poštom', async ({
+  page,
+}) => {
   const email = 'prijava-' + randomUUID() + '@primer.rs';
   const lozinka = 'lozinka-' + randomUUID();
 
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: /Od prvog koraka do cilja/ })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: /Od prvog koraka do cilja/ }),
+  ).toBeVisible();
   const napredak = page.getByRole('button', { name: 'Napredak', exact: true });
   await napredak.click();
   await expect(napredak).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('link', { name: 'Napravi plan', exact: true }).first().click();
+  await page
+    .getByRole('link', { name: 'Napravi plan', exact: true })
+    .first()
+    .click();
   await expect(page).toHaveURL(/\/prijava\?mode=registracija$/);
   await page.getByLabel('Ime', { exact: true }).fill('Jovana');
   await page.getByLabel('Adresa e-pošte').fill(email);
@@ -45,15 +65,24 @@ test('javni prikaz, registracija, odjava i povratak prijavom e-poštom', async (
   await page.getByLabel('Potvrdi lozinku').fill(lozinka);
   await page.getByRole('button', { name: 'Napravi nalog' }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
-  await expect(page.getByRole('heading', { name: 'Zdravo, Jovana.' })).toBeVisible();
-  await page.getByRole('main').getByRole('link', { name: 'Napravi plan', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Zdravo, Jovana.' }),
+  ).toBeVisible();
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: 'Napravi plan', exact: true })
+    .click();
   await expect(page).toHaveURL(/\/novi-plan$/);
-  await expect(page.getByRole('heading', { name: 'Novi plan treninga' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Novi plan treninga' }),
+  ).toBeVisible();
 
   await page.getByRole('link', { name: 'Moj nalog', exact: true }).click();
   await page.getByRole('button', { name: 'Odjavi se' }).click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole('link', { name: 'Prijava', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Prijava', exact: true }),
+  ).toBeVisible();
 
   await page.goto('/dashboard');
   await expect(page).toHaveURL(/\/prijava\?povratak=%2Fdashboard$/);
@@ -61,37 +90,66 @@ test('javni prikaz, registracija, odjava i povratak prijavom e-poštom', async (
   await page.getByLabel('Lozinka', { exact: true }).fill(lozinka);
   await page.getByRole('button', { name: 'Prijavi se', exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
-  await expect(page.getByRole('heading', { name: 'Zdravo, Jovana.' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Zdravo, Jovana.' }),
+  ).toBeVisible();
 });
 
-test('javni tempo izračunava prolaze i plan okrepe funkcioniše bez naloga', async ({ page }) => {
+test('javni tempo izračunava prolaze i plan okrepe funkcioniše bez naloga', async ({
+  page,
+}) => {
   await page.goto('/tempo');
-  await expect(page.getByRole('heading', { name: 'Trkački alati' })).toBeVisible();
-  await page.getByRole('combobox', { name: 'Distanca', exact: true }).selectOption('10');
+  await expect(
+    page.getByRole('heading', { name: 'Trkački alati' }),
+  ).toBeVisible();
+  await page
+    .getByRole('combobox', { name: 'Distanca', exact: true })
+    .selectOption('10');
   await page.getByLabel('Ciljno vreme').fill('50:00');
 
   const prolazi = page.getByRole('table');
   await expect(prolazi.getByRole('row')).toHaveCount(11);
-  await expect(prolazi.getByRole('row', { name: '5 km 5:00 25:00' })).toBeVisible();
-  await expect(prolazi.getByRole('row', { name: 'Cilj · 10 km 5:00 50:00' })).toBeVisible();
+  await expect(
+    prolazi.getByRole('row', { name: '5 km 5:00 25:00' }),
+  ).toBeVisible();
+  await expect(
+    prolazi.getByRole('row', { name: 'Cilj · 10 km 5:00 50:00' }),
+  ).toBeVisible();
   await expect(page.getByText('8:03', { exact: true })).toBeVisible();
 
-  await page.getByRole('combobox', { name: /Strategija tempa/ }).selectOption('brza-druga');
-  await expect(prolazi.getByRole('row', { name: '5 km 5:06 25:30' })).toBeVisible();
-  await expect(prolazi.getByRole('row', { name: 'Cilj · 10 km 4:54 50:00' })).toBeVisible();
+  await page
+    .getByRole('combobox', { name: /Strategija tempa/ })
+    .selectOption('brza-druga');
+  await expect(
+    prolazi.getByRole('row', { name: '5 km 5:06 25:30' }),
+  ).toBeVisible();
+  await expect(
+    prolazi.getByRole('row', { name: 'Cilj · 10 km 4:54 50:00' }),
+  ).toBeVisible();
 
   const tempo = page.getByRole('tab', { name: 'Tempo i prolazi' });
   await tempo.focus();
   await tempo.press('ArrowRight');
   await expect(page.getByRole('tab', { name: 'Plan okrepe' })).toBeFocused();
-  await expect(page.getByRole('heading', { name: 'Raspored podsetnika' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Sačuvaj plan okrepe' })).toHaveCount(0);
+  await expect(
+    page.getByRole('heading', { name: 'Raspored podsetnika' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Sačuvaj plan okrepe' }),
+  ).toHaveCount(0);
 });
 
-test('prijavljeni korisnik čuva okrepu i oporavak i vidi ih posle ponovnog učitavanja', async ({ page }) => {
-  const profil = await page.request.post('/api/profil', { data: {
-    radnja: 'registracija', ime: 'Trkač', email: randomUUID() + '@primer.rs', lozinka: randomUUID(),
-  } });
+test('prijavljeni korisnik čuva okrepu i oporavak i vidi ih posle ponovnog učitavanja', async ({
+  page,
+}) => {
+  const profil = await page.request.post('/api/profil', {
+    data: {
+      radnja: 'registracija',
+      ime: 'Trkač',
+      email: randomUUID() + '@primer.rs',
+      lozinka: randomUUID(),
+    },
+  });
   expect(profil.ok()).toBe(true);
 
   await page.goto('/tempo');
@@ -99,14 +157,22 @@ test('prijavljeni korisnik čuva okrepu i oporavak i vidi ih posle ponovnog uči
   await page.getByLabel('Planirano trajanje (min)', { exact: true }).fill('61');
   await page.getByLabel('Tečnost na svakih (min)', { exact: true }).fill('15');
   await page.getByLabel('Energija na svakih (min)', { exact: true }).fill('30');
-  await expect(page.getByRole('row', { name: '30:00 Tečnost i energija' })).toBeVisible();
+  await expect(
+    page.getByRole('row', { name: '30:00 Tečnost i energija' }),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Sačuvaj plan okrepe' }).click();
   await expect(page.getByRole('status')).toHaveText('Plan okrepe je sačuvan.');
   await page.reload();
   await page.getByRole('tab', { name: 'Plan okrepe' }).click();
-  await expect(page.getByLabel('Planirano trajanje (min)', { exact: true })).toHaveValue('61');
-  await expect(page.getByLabel('Tečnost na svakih (min)', { exact: true })).toHaveValue('15');
-  await expect(page.getByLabel('Energija na svakih (min)', { exact: true })).toHaveValue('30');
+  await expect(
+    page.getByLabel('Planirano trajanje (min)', { exact: true }),
+  ).toHaveValue('61');
+  await expect(
+    page.getByLabel('Tečnost na svakih (min)', { exact: true }),
+  ).toHaveValue('15');
+  await expect(
+    page.getByLabel('Energija na svakih (min)', { exact: true }),
+  ).toHaveValue('30');
 
   await page.getByRole('link', { name: 'Dnevnik', exact: true }).click();
   await page.getByRole('link', { name: 'Oporavak i napor' }).click();

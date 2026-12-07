@@ -6,7 +6,7 @@ Provereno 7. decembra 2026. Maratontrener je javna Express aplikacija sa React k
 
 ## Mora da se ispravi pre ozbiljnije javne upotrebe
 
-1. **Prijava ograničava sve korisnike zajedno** (`server/auth.ts:19-43`). Brojač pokušaja koristi `req.socket.remoteAddress`, pa iza jednog obrnutog posrednika svi korisnici mogu deliti limit od 12 pokušaja u minutu. Istovremeno se obrađuju najviše dve provere lozinke, a treća odmah dobija 429. Koristiti adresu iz *pouzdanog* posrednika i proveriti limit po adresi i nalogu; skupu proveru lozinke rasporediti tako da nekoliko istovremenih prijava ne blokira sve korisnike. Dodati test koji simulira posrednika i istovremene prijave.
+1. **Prijava ograničava sve korisnike zajedno** (`server/auth.ts:19-43`). Brojač pokušaja koristi `req.socket.remoteAddress`, pa iza jednog obrnutog posrednika svi korisnici mogu deliti limit od 12 pokušaja u minutu. Istovremeno se obrađuju najviše dve provere lozinke, a treća odmah dobija 429. Koristiti adresu iz _pouzdanog_ posrednika i proveriti limit po adresi i nalogu; skupu proveru lozinke rasporediti tako da nekoliko istovremenih prijava ne blokira sve korisnike. Dodati test koji simulira posrednika i istovremene prijave.
 
 2. **Relativne putanje mogu otvoriti praznu bazu** (`server/index.ts:52,246-249`, `server/db.ts:7-9`). Ako se `node /putanja/do/dist/server/index.js` pokrene iz drugog radnog direktorijuma, podrazumevani `data/maraton.sqlite` se kreira na novom mestu, a `dist/client` se traži na pogrešnom mestu. Postojeći podaci izgledaju kao da su nestali. Putanju klijenta vezati za modul; u produkciji zahtevati apsolutni `DB_PATH`, proveriti da očekivana baza postoji i napraviti rezervnu kopiju pre migracije.
 

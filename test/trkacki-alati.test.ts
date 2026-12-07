@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { napraviProlaze, rasporedOkrepe, sekundeIzVremena } from '../shared/trkacki-alati.js';
+import {
+  napraviProlaze,
+  rasporedOkrepe,
+  sekundeIzVremena,
+} from '../shared/trkacki-alati.js';
 
 describe('Trkački alati', () => {
   it('pretvara vreme i odbacuje nepotpune ili neispravne unose', () => {
@@ -11,7 +15,11 @@ describe('Trkački alati', () => {
 
   it('dodaje cilj maratona i ne duplira cilj na celom kilometru', () => {
     expect(napraviProlaze(42.195, 14400, 'ravnomeran')).toHaveLength(43);
-    expect(napraviProlaze(5, 1500, 'ravnomeran').at(-1)).toEqual({ kilometar: 5, prolaz: 1500, deonica: 300 });
+    expect(napraviProlaze(5, 1500, 'ravnomeran').at(-1)).toEqual({
+      kilometar: 5,
+      prolaz: 1500,
+      deonica: 300,
+    });
   });
 
   it('usporava početak uz isto vreme cilja', () => {
@@ -24,11 +32,13 @@ describe('Trkački alati', () => {
   });
 
   it('spaja istovremene podsetnike i završava raspored pre cilja', () => {
-    expect(rasporedOkrepe({ trajanje: 60, tecnost: 15, energija: 30 })).toEqual([
-      { minut: 15, tecnost: true, energija: false },
-      { minut: 30, tecnost: true, energija: true },
-      { minut: 45, tecnost: true, energija: false },
-    ]);
+    expect(rasporedOkrepe({ trajanje: 60, tecnost: 15, energija: 30 })).toEqual(
+      [
+        { minut: 15, tecnost: true, energija: false },
+        { minut: 30, tecnost: true, energija: true },
+        { minut: 45, tecnost: true, energija: false },
+      ],
+    );
     expect(rasporedOkrepe({ trajanje: 10, tecnost: 0, energija: 5 })).toEqual([
       { minut: 5, tecnost: false, energija: true },
     ]);

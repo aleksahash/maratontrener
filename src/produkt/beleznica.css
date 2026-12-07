@@ -7,16 +7,23 @@
   overflow-wrap: anywhere;
 }
 
-.beleznica .beleznica-naslov { margin-block-end: clamp(1.25rem, 4vw, 2.5rem); }
+.beleznica .beleznica-naslov {
+  margin-block-end: clamp(1.25rem, 4vw, 2.5rem);
+}
 .beleznica .beleznica-naslov h1 {
   margin: 0;
   font-size: clamp(2.4rem, 7vw, 4.6rem);
   line-height: 1;
-  letter-spacing: -.035em;
+  letter-spacing: -0.035em;
 }
 
-.beleznica p { margin: 0; }
-.beleznica .beleznica-naslov p { max-width: 60ch; margin-block-start: .8rem; }
+.beleznica p {
+  margin: 0;
+}
+.beleznica .beleznica-naslov p {
+  max-width: 60ch;
+  margin-block-start: 0.8rem;
+}
 .beleznica .beleznica-datoteke {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
@@ -31,18 +38,22 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: .4rem .65rem;
-  padding: .9rem 1rem;
+  gap: 0.4rem 0.65rem;
+  padding: 0.9rem 1rem;
   border: 1px dashed var(--zelena, #245944);
-  border-radius: .55rem;
+  border-radius: 0.55rem;
   background: var(--bledozelena, #dce8db);
   color: var(--zelena, #245944);
   font-weight: 700;
   cursor: pointer;
 }
 
-.beleznica .beleznica-otvori small { grid-column: 1 / -1; }
-.beleznica .beleznica-otvori small { font-weight: 500; }
+.beleznica .beleznica-otvori small {
+  grid-column: 1 / -1;
+}
+.beleznica .beleznica-otvori small {
+  font-weight: 500;
+}
 .beleznica .beleznica-otvori input {
   position: absolute;
   inline-size: 1px;
@@ -50,7 +61,9 @@
   clip-path: inset(50%);
 }
 
-.beleznica .beleznica-otvori:hover { border-style: solid; }
+.beleznica .beleznica-otvori:hover {
+  border-style: solid;
+}
 .beleznica .beleznica-otvori:focus-within {
   outline: 2px solid var(--zelena, #245944);
   outline-offset: 3px;
@@ -65,8 +78,8 @@
   display: grid;
   align-content: center;
   justify-items: start;
-  gap: .5rem;
-  padding: .75rem 0 .75rem clamp(0rem, 3vw, 1.75rem);
+  gap: 0.5rem;
+  padding: 0.75rem 0 0.75rem clamp(0rem, 3vw, 1.75rem);
 }
 
 .beleznica .beleznica-pregled {
@@ -75,7 +88,7 @@
   margin-block-start: 1.5rem;
   padding: clamp(1rem, 3vw, 2rem);
   border: 1px solid var(--linija, #a8b4a9);
-  border-radius: .75rem;
+  border-radius: 0.75rem;
   background: #fffdf6;
 }
 
@@ -84,7 +97,7 @@
   min-height: 9rem;
   align-content: center;
   justify-items: center;
-  gap: .7rem;
+  gap: 0.7rem;
   text-align: center;
   color: var(--zelena, #245944);
 }
@@ -93,7 +106,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: .6rem;
+  gap: 0.6rem;
   padding-block-end: 1rem;
   border-bottom: 1px solid var(--linija, #a8b4a9);
 }
@@ -105,9 +118,15 @@
   font-size: clamp(1.2rem, 3vw, 1.7rem);
 }
 
-.beleznica .beleznica-poruka:not(:empty) { margin-block-start: .6rem; }
-.beleznica .beleznica-greska { color: var(--signal, #a33627); }
-.beleznica .beleznica-tekst { white-space: pre-wrap; }
+.beleznica .beleznica-poruka:not(:empty) {
+  margin-block-start: 0.6rem;
+}
+.beleznica .beleznica-greska {
+  color: var(--signal, #a33627);
+}
+.beleznica .beleznica-tekst {
+  white-space: pre-wrap;
+}
 
 .beleznica :is(.beleznica-tekst, .beleznica-markdown) {
   max-width: 72ch;
@@ -115,23 +134,76 @@
   line-height: 1.6;
 }
 
-.beleznica .beleznica-markdown { min-width: 0; overflow-x: auto; }
-.beleznica .beleznica-markdown > * + * { margin-block-start: .9em; }
-.beleznica .beleznica-markdown table { border-collapse: collapse; }
-.beleznica .beleznica-markdown :is(th, td) { padding: .3em .65em; border: 1px solid var(--linija, #a8b4a9); }
-.beleznica .beleznica-markdown pre { overflow: auto; background: var(--papir, #f5f3e9); padding: .8rem; }
-.beleznica .beleznica-markdown a { color: var(--zelena, #245944); text-decoration: underline; }
+.beleznica .beleznica-markdown {
+  min-width: 0;
+  overflow-x: auto;
+}
+.beleznica .beleznica-markdown > * + * {
+  margin-block-start: 0.9em;
+}
+.beleznica .beleznica-markdown table {
+  border-collapse: collapse;
+}
+.beleznica .beleznica-markdown :is(th, td) {
+  padding: 0.3em 0.65em;
+  border: 1px solid var(--linija, #a8b4a9);
+}
+.beleznica .beleznica-markdown pre {
+  overflow: auto;
+  background: var(--papir, #f5f3e9);
+  padding: 0.8rem;
+}
+.beleznica .beleznica-markdown a {
+  color: var(--zelena, #245944);
+  text-decoration: underline;
+}
 
-.beleznica .beleznica-pdf { display: grid; gap: 1rem; min-width: 0; margin-block-start: 1.25rem; }
-.beleznica .beleznica-pdf-komande { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1rem; }
-.beleznica .beleznica-pdf-komande span { font-weight: 700; font-variant-numeric: tabular-nums; }
-.beleznica .beleznica-pdf canvas { display: block; max-width: 100%; height: auto; background: white; box-shadow: 0 3px 18px #17262120; }
-.beleznica .beleznica-pdf-tekst { display: grid; justify-items: start; gap: .75rem; }
-.beleznica .beleznica-pdf-tekst details { width: 100%; max-width: 72ch; }
-.beleznica .beleznica-pdf-tekst summary { cursor: pointer; font-weight: 700; }
-.beleznica .beleznica-pdf-tekst p { margin-block-start: .75rem; white-space: pre-wrap; }
+.beleznica .beleznica-pdf {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  margin-block-start: 1.25rem;
+}
+.beleznica .beleznica-pdf-komande {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+}
+.beleznica .beleznica-pdf-komande span {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.beleznica .beleznica-pdf canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  background: white;
+  box-shadow: 0 3px 18px #17262120;
+}
+.beleznica .beleznica-pdf-tekst {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+}
+.beleznica .beleznica-pdf-tekst details {
+  width: 100%;
+  max-width: 72ch;
+}
+.beleznica .beleznica-pdf-tekst summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.beleznica .beleznica-pdf-tekst p {
+  margin-block-start: 0.75rem;
+  white-space: pre-wrap;
+}
 
 @media (max-width: 43rem) {
-  .beleznica .beleznica-datoteke { grid-template-columns: minmax(0, 1fr); }
-  .beleznica .beleznica-memorija { padding-inline-start: 0; }
+  .beleznica .beleznica-datoteke {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .beleznica .beleznica-memorija {
+    padding-inline-start: 0;
+  }
 }

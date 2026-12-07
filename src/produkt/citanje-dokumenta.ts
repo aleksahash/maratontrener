@@ -1,8 +1,14 @@
 import type { PDFDocumentLoadingTask, PDFDocumentProxy } from 'pdfjs-dist';
 import type { LokalniDokument } from './dokument-skladiste.js';
 
-export type Pregled = { dokument: LokalniDokument; format: 'md' | 'docx'; tekst: string }
-  | { dokument: LokalniDokument; format: 'pdf'; pdf: PDFDocumentProxy; zadatak: PDFDocumentLoadingTask };
+export type Pregled =
+  | { dokument: LokalniDokument; format: 'md' | 'docx'; tekst: string }
+  | {
+      dokument: LokalniDokument;
+      format: 'pdf';
+      pdf: PDFDocumentProxy;
+      zadatak: PDFDocumentLoadingTask;
+    };
 export async function sadrzaj(dokument: LokalniDokument): Promise<Pregled> {
   if (/\.pdf$/i.test(dokument.name)) {
     const pdfjs = await import('pdfjs-dist');
@@ -17,9 +23,15 @@ export async function sadrzaj(dokument: LokalniDokument): Promise<Pregled> {
     }
   }
   if (!/\.docx$/i.test(dokument.name)) {
-    return { dokument, format: 'md', tekst: new TextDecoder().decode(dokument.bytes) };
+    return {
+      dokument,
+      format: 'md',
+      tekst: new TextDecoder().decode(dokument.bytes),
+    };
   }
   const { default: mammoth } = await import('mammoth/mammoth.browser.min.js');
-  const rezultat = await mammoth.extractRawText({ arrayBuffer: dokument.bytes });
+  const rezultat = await mammoth.extractRawText({
+    arrayBuffer: dokument.bytes,
+  });
   return { dokument, format: 'docx', tekst: rezultat.value };
 }

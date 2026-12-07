@@ -14,7 +14,7 @@ test('Express poslužuje sve putanje aplikacije', async ({ onTestFinished }) => 
   const server = makeServer(db, direktorijum).listen(0, '127.0.0.1');
   await once(server, 'listening');
   onTestFinished(async () => {
-    await new Promise<void>(resolve => server.close(() => resolve()));
+    await new Promise<void>((resolve) => server.close(() => resolve()));
     db.close();
     rmSync(direktorijum, { recursive: true, force: true });
   });

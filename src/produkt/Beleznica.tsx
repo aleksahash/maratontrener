@@ -2,7 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { BookOpen, Copy, FolderOpen } from 'lucide-react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { najvecaDatoteka, podrzan, storedDocument, type LokalniDokument } from './dokument-skladiste.js';
+import {
+  najvecaDatoteka,
+  podrzan,
+  storedDocument,
+  type LokalniDokument,
+} from './dokument-skladiste.js';
 import { sadrzaj, type Pregled } from './citanje-dokumenta.js';
 import { PdfStrana } from './PdfStrana.js';
 import './beleznica.css';
@@ -29,9 +34,13 @@ export default function Beleznica() {
     try {
       const prosirenPregled = await sadrzaj(dokument);
       if (redniBroj === zahtev.current) postaviPregled(prosirenPregled);
-      else if (prosirenPregled.format === 'pdf') void prosirenPregled.zadatak.destroy();
+      else if (prosirenPregled.format === 'pdf')
+        void prosirenPregled.zadatak.destroy();
     } catch {
-      if (redniBroj === zahtev.current) postaviGresku('Dokument ne može da se pročita. Proveri da li je ispravan i otključan.');
+      if (redniBroj === zahtev.current)
+        postaviGresku(
+          'Dokument ne može da se pročita. Proveri da li je ispravan i otključan.',
+        );
     } finally {
       if (redniBroj === zahtev.current) postaviUcitavanje(false);
     }
@@ -40,14 +49,21 @@ export default function Beleznica() {
   useEffect(() => {
     let aktivan = true;
     const pocetniZahtev = zahtev.current;
-    storedDocument().then(dokument => {
-      if (!aktivan || !dokument) return;
-      postaviZapamcen(dokument);
-      if (pocetniZahtev !== zahtev.current) return;
-      postaviUcitavanje(true);
-      void prikazi(dokument, pocetniZahtev);
-    }).catch(() => { if (aktivan) postaviGreskuCuvanja('Lokalna memorija nije dostupna.'); });
-    return () => { aktivan = false; zahtev.current += 1; };
+    storedDocument()
+      .then((dokument) => {
+        if (!aktivan || !dokument) return;
+        postaviZapamcen(dokument);
+        if (pocetniZahtev !== zahtev.current) return;
+        postaviUcitavanje(true);
+        void prikazi(dokument, pocetniZahtev);
+      })
+      .catch(() => {
+        if (aktivan) postaviGreskuCuvanja('Lokalna memorija nije dostupna.');
+      });
+    return () => {
+      aktivan = false;
+      zahtev.current += 1;
+    };
   }, []);
 
   async function otvori(datoteka: File | undefined) {
@@ -63,13 +79,16 @@ export default function Beleznica() {
     }
     if (datoteka.size > najvecaDatoteka) {
       postaviUcitavanje(false);
-      postaviGresku('Datoteka je prevelika. Najveća dozvoljena veličina je 20 MB.');
+      postaviGresku(
+        'Datoteka je prevelika. Najveća dozvoljena veličina je 20 MB.',
+      );
       return;
     }
     postaviUcitavanje(true);
     try {
       const bytes = await procitajDatoteku(datoteka);
-      if (redniBroj === zahtev.current) await prikazi({ name: datoteka.name, bytes }, redniBroj);
+      if (redniBroj === zahtev.current)
+        await prikazi({ name: datoteka.name, bytes }, redniBroj);
     } catch {
       if (redniBroj !== zahtev.current) return;
       postaviUcitavanje(false);
@@ -97,69 +116,159 @@ export default function Beleznica() {
       await navigator.clipboard.writeText(pregled.tekst);
       if (redniBroj === zahtev.current) postaviPoruku('Tekst je kopiran.');
     } catch {
-      if (redniBroj === zahtev.current) postaviPoruku('Kopiranje nije dostupno. Možeš označiti tekst i kopirati ga ručno.');
+      if (redniBroj === zahtev.current)
+        postaviPoruku(
+          'Kopiranje nije dostupno. Možeš označiti tekst i kopirati ga ručno.',
+        );
     }
   }
 
-  return <section className="beleznica" aria-labelledby="beleznica-naslov">
-    <header className="beleznica-naslov">
-      <h1 id="beleznica-naslov">Beležnica</h1>
-      <p>Otvori beleške o treningu direktno na ovom uređaju. Datoteka ostaje u tvom pregledaču.</p>
-    </header>
-    <div className="beleznica-datoteke">
-      <label className="beleznica-otvori" onDragOver={dogadjaj => dogadjaj.preventDefault()} onDrop={dogadjaj => {
-        dogadjaj.preventDefault();
-        void otvori(dogadjaj.dataTransfer.files[0]);
-      }}>
-        <FolderOpen size={24} aria-hidden="true" />
-        <span>Otvori dokument</span>
-        <input type="file" aria-label="Otvori dokument" accept=".docx,.md,.markdown,.pdf" onChange={dogadjaj => {
-          void otvori(dogadjaj.currentTarget.files?.[0]);
-          dogadjaj.currentTarget.value = '';
-        }} />
-        <small>Izaberi ili prevuci Markdown, DOCX ili PDF datoteku do 20 MB.</small>
-      </label>
-      <div className="beleznica-memorija">
-        {zapamcen ? <>
-          <p>Zapamćen dokument · {zapamcen.name}</p>
-          {pregled?.dokument !== zapamcen && <button className="dugme-sporedno" type="button" onClick={() => {
-            const redniBroj = ++zahtev.current;
-            postaviPregled(undefined);
-            postaviPoruku('');
-            postaviGresku('');
-            postaviUcitavanje(true);
-            void prikazi(zapamcen, redniBroj);
-          }}>Otvori zapamćeni dokument</button>}
-          <button className="dugme-sporedno" type="button" disabled={cuvanje} onClick={() => void zapamti(null)}>Ukloni zapamćeni dokument</button>
-        </> : <p>Možeš zapamtiti jedan dokument za sledeću posetu.</p>}
-        {greskaCuvanja && <p className="beleznica-greska" role="alert">{greskaCuvanja}</p>}
-      </div>
-    </div>
-    <section className="beleznica-pregled" aria-label="Pregled dokumenta" aria-busy={ucitavanje}>
-      {greska && <p className="beleznica-greska" role="alert">{greska}</p>}
-      {ucitavanje && <p role="status">Učitavam dokument…</p>}
-      {!pregled && !greska && !ucitavanje && <div className="beleznica-prazno">
-        <BookOpen size={28} aria-hidden="true" />
-        <p>Sadržaj dokumenta pojaviće se ovde.</p>
-      </div>}
-      {pregled && <article>
-        <div className="beleznica-traka">
-          <h2>{pregled.dokument.name}</h2>
-          {pregled.dokument !== zapamcen && <button className="dugme" type="button" disabled={cuvanje} onClick={() => void zapamti(pregled.dokument)}>
-            {zapamcen ? 'Zameni zapamćeni dokument' : 'Zapamti dokument na uređaju'}
-          </button>}
-          {pregled.format !== 'pdf' && <button className="dugme-sporedno" type="button" disabled={!pregled.tekst} onClick={() => void kopiraj()}>
-            <Copy size={17} aria-hidden="true" /> Kopiraj tekst
-          </button>}
+  return (
+    <section className="beleznica" aria-labelledby="beleznica-naslov">
+      <header className="beleznica-naslov">
+        <h1 id="beleznica-naslov">Beležnica</h1>
+        <p>
+          Otvori beleške o treningu direktno na ovom uređaju. Datoteka ostaje u
+          tvom pregledaču.
+        </p>
+      </header>
+      <div className="beleznica-datoteke">
+        <label
+          className="beleznica-otvori"
+          onDragOver={(dogadjaj) => dogadjaj.preventDefault()}
+          onDrop={(dogadjaj) => {
+            dogadjaj.preventDefault();
+            void otvori(dogadjaj.dataTransfer.files[0]);
+          }}
+        >
+          <FolderOpen size={24} aria-hidden="true" />
+          <span>Otvori dokument</span>
+          <input
+            type="file"
+            aria-label="Otvori dokument"
+            accept=".docx,.md,.markdown,.pdf"
+            onChange={(dogadjaj) => {
+              void otvori(dogadjaj.currentTarget.files?.[0]);
+              dogadjaj.currentTarget.value = '';
+            }}
+          />
+          <small>
+            Izaberi ili prevuci Markdown, DOCX ili PDF datoteku do 20 MB.
+          </small>
+        </label>
+        <div className="beleznica-memorija">
+          {zapamcen ? (
+            <>
+              <p>Zapamćen dokument · {zapamcen.name}</p>
+              {pregled?.dokument !== zapamcen && (
+                <button
+                  className="dugme-sporedno"
+                  type="button"
+                  onClick={() => {
+                    const redniBroj = ++zahtev.current;
+                    postaviPregled(undefined);
+                    postaviPoruku('');
+                    postaviGresku('');
+                    postaviUcitavanje(true);
+                    void prikazi(zapamcen, redniBroj);
+                  }}
+                >
+                  Otvori zapamćeni dokument
+                </button>
+              )}
+              <button
+                className="dugme-sporedno"
+                type="button"
+                disabled={cuvanje}
+                onClick={() => void zapamti(null)}
+              >
+                Ukloni zapamćeni dokument
+              </button>
+            </>
+          ) : (
+            <p>Možeš zapamtiti jedan dokument za sledeću posetu.</p>
+          )}
+          {greskaCuvanja && (
+            <p className="beleznica-greska" role="alert">
+              {greskaCuvanja}
+            </p>
+          )}
         </div>
-        <p className="beleznica-poruka" role="status">{poruka}</p>
-        {pregled.format === 'pdf' ? <PdfStrana pdf={pregled.pdf} zadatak={pregled.zadatak} /> : pregled.format === 'md' ? <div className="beleznica-markdown">
-          <Markdown remarkPlugins={[remarkGfm]} components={{
-            img: ({ alt }) => alt ? <span>{alt}</span> : null,
-            input: ({ node: _node, ...props }) => <input {...props} aria-label={props.checked ? 'Završeno' : 'Nije završeno'} />,
-          }}>{pregled.tekst}</Markdown>
-        </div> : <div className="beleznica-tekst">{pregled.tekst}</div>}
-      </article>}
+      </div>
+      <section
+        className="beleznica-pregled"
+        aria-label="Pregled dokumenta"
+        aria-busy={ucitavanje}
+      >
+        {greska && (
+          <p className="beleznica-greska" role="alert">
+            {greska}
+          </p>
+        )}
+        {ucitavanje && <p role="status">Učitavam dokument…</p>}
+        {!pregled && !greska && !ucitavanje && (
+          <div className="beleznica-prazno">
+            <BookOpen size={28} aria-hidden="true" />
+            <p>Sadržaj dokumenta pojaviće se ovde.</p>
+          </div>
+        )}
+        {pregled && (
+          <article>
+            <div className="beleznica-traka">
+              <h2>{pregled.dokument.name}</h2>
+              {pregled.dokument !== zapamcen && (
+                <button
+                  className="dugme"
+                  type="button"
+                  disabled={cuvanje}
+                  onClick={() => void zapamti(pregled.dokument)}
+                >
+                  {zapamcen
+                    ? 'Zameni zapamćeni dokument'
+                    : 'Zapamti dokument na uređaju'}
+                </button>
+              )}
+              {pregled.format !== 'pdf' && (
+                <button
+                  className="dugme-sporedno"
+                  type="button"
+                  disabled={!pregled.tekst}
+                  onClick={() => void kopiraj()}
+                >
+                  <Copy size={17} aria-hidden="true" /> Kopiraj tekst
+                </button>
+              )}
+            </div>
+            <p className="beleznica-poruka" role="status">
+              {poruka}
+            </p>
+            {pregled.format === 'pdf' ? (
+              <PdfStrana pdf={pregled.pdf} zadatak={pregled.zadatak} />
+            ) : pregled.format === 'md' ? (
+              <div className="beleznica-markdown">
+                <Markdown
+                  remarkPlugins={[remarkGfm]}
+                  components={{
+                    img: ({ alt }) => (alt ? <span>{alt}</span> : null),
+                    input: ({ node: _node, ...props }) => (
+                      <input
+                        {...props}
+                        aria-label={
+                          props.checked ? 'Završeno' : 'Nije završeno'
+                        }
+                      />
+                    ),
+                  }}
+                >
+                  {pregled.tekst}
+                </Markdown>
+              </div>
+            ) : (
+              <div className="beleznica-tekst">{pregled.tekst}</div>
+            )}
+          </article>
+        )}
+      </section>
     </section>
-  </section>;
+  );
 }

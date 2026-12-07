@@ -1,23 +1,93 @@
 <!doctype html>
 <html lang="sr-Latn">
-<meta charset="utf-8">
-<meta name="viewport" content="width=800, height=450">
-<title>Od plana do cilja</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#f5f3e9}main{width:800px;height:450px;background:#172621;padding:50px 60px}h1{font-size:53px;margin:0 0 30px;letter-spacing:-2px}p{font-size:22px;margin-top:30px;line-height:1.3}.red{display:grid;grid-template-columns:repeat(7,1fr);align-items:end;gap:14px;height:158px;border-bottom:1px solid #b6c8b8}.dan{display:flex;flex-direction:column;justify-content:end;text-align:center;gap:12px}.dan i{height:var(--visina);display:block;background:#dce8db;transform-origin:bottom}.dan:nth-child(6) i{background:#edaa93}.dan b{font-size:18px;padding-bottom:10px}
-</style>
-<main id="korak" data-composition-id="korak" data-width="800" data-height="450" data-start="0" data-duration="6">
-<h1>Od plana do cilja.</h1>
-<div class="red"><div class="dan"><i style="--visina:65px"></i><b>Pon</b></div><div class="dan"><i style="--visina:3px"></i><b>Uto</b></div><div class="dan"><i style="--visina:85px"></i><b>Sre</b></div><div class="dan"><i style="--visina:3px"></i><b>Čet</b></div><div class="dan"><i style="--visina:50px"></i><b>Pet</b></div><div class="dan"><i style="--visina:116px"></i><b>Sub</b></div><div class="dan"><i style="--visina:3px"></i><b>Ned</b></div></div>
-<p>Trening, odmor i duga deonica u jednoj nedelji.</p>
-</main>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
-<script>
-window.__timelines = window.__timelines || {};
-const tok = gsap.timeline({paused:true});
-tok.from('.dan i',{scaleY:0.03,duration:0.75,stagger:0.09,ease:'expo.out'},0.4);
-tok.from('p',{opacity:0,y:8,duration:0.5},1.4);
-tok.to({}, {duration:4.1},1.9);
-window.__timelines.korak = tok;
-</script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=800, height=450" />
+  <title>Od plana do cilja</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      color: #f5f3e9;
+    }
+    main {
+      width: 800px;
+      height: 450px;
+      background: #172621;
+      padding: 50px 60px;
+    }
+    h1 {
+      font-size: 53px;
+      margin: 0 0 30px;
+      letter-spacing: -2px;
+    }
+    p {
+      font-size: 22px;
+      margin-top: 30px;
+      line-height: 1.3;
+    }
+    .red {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      align-items: end;
+      gap: 14px;
+      height: 158px;
+      border-bottom: 1px solid #b6c8b8;
+    }
+    .dan {
+      display: flex;
+      flex-direction: column;
+      justify-content: end;
+      text-align: center;
+      gap: 12px;
+    }
+    .dan i {
+      height: var(--visina);
+      display: block;
+      background: #dce8db;
+      transform-origin: bottom;
+    }
+    .dan:nth-child(6) i {
+      background: #edaa93;
+    }
+    .dan b {
+      font-size: 18px;
+      padding-bottom: 10px;
+    }
+  </style>
+  <main
+    id="korak"
+    data-composition-id="korak"
+    data-width="800"
+    data-height="450"
+    data-start="0"
+    data-duration="6"
+  >
+    <h1>Od plana do cilja.</h1>
+    <div class="red">
+      <div class="dan"><i style="--visina: 65px"></i><b>Pon</b></div>
+      <div class="dan"><i style="--visina: 3px"></i><b>Uto</b></div>
+      <div class="dan"><i style="--visina: 85px"></i><b>Sre</b></div>
+      <div class="dan"><i style="--visina: 3px"></i><b>Čet</b></div>
+      <div class="dan"><i style="--visina: 50px"></i><b>Pet</b></div>
+      <div class="dan"><i style="--visina: 116px"></i><b>Sub</b></div>
+      <div class="dan"><i style="--visina: 3px"></i><b>Ned</b></div>
+    </div>
+    <p>Trening, odmor i duga deonica u jednoj nedelji.</p>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <script>
+    window.__timelines = window.__timelines || {};
+    const tok = gsap.timeline({ paused: true });
+    tok.from(
+      '.dan i',
+      { scaleY: 0.03, duration: 0.75, stagger: 0.09, ease: 'expo.out' },
+      0.4,
+    );
+    tok.from('p', { opacity: 0, y: 8, duration: 0.5 }, 1.4);
+    tok.to({}, { duration: 4.1 }, 1.9);
+    window.__timelines.korak = tok;
+  </script>
 </html>
