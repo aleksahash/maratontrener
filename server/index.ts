@@ -1,6 +1,5 @@
 import express from 'express';
 import type { ErrorRequestHandler, Request } from 'express';
-import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { DatabaseSync } from 'node:sqlite';
 import { createAuth, profile } from './auth.js';
@@ -45,7 +44,7 @@ export function makeServer(
     res.set({
       'X-Content-Type-Options': 'nosniff',
       'Content-Security-Policy':
-        "default-src 'self'; connect-src 'self' https://api.open-meteo.com; img-src 'self' data:; worker-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+        "default-src 'self'; connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com; img-src 'self' data:; worker-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
     });
     next();
   });
@@ -138,9 +137,19 @@ export function makeServer(
   app.use('/api', api);
   app.use(express.static(clientPath, { index: false, redirect: false }));
   app.get(SVE_PUTANJE, (_req, res) => {
-    res.sendFile(resolve(clientPath, 'index.html'));
+    res.sendFile('index.html', { root: clientPath });
   });
-  app.use(() => fail(404, 'Stranica nije pronađena.'));
+  app.use((req, res) => {
+    res.vary('Accept');
+    if (
+      (req.method === 'GET' || req.method === 'HEAD') &&
+      req.accepts(['json', 'html']) === 'html'
+    ) {
+      res.status(404).sendFile('index.html', { root: clientPath });
+      return;
+    }
+    fail(404, 'Stranica nije pronađena.');
+  });
   const errorHandler: ErrorRequestHandler = (
     error: unknown,
     _req,
