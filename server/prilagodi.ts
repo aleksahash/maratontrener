@@ -1,5 +1,5 @@
 import type { Upiti } from './veza.js';
-import { upisiTreninge } from './db.js';
+import { upisiTreninge } from './upis-plana.js';
 import type { Plan, Training } from '../shared/contracts.js';
 import {
   daysBetween,

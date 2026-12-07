@@ -68,10 +68,13 @@ export function sqlite(db: DatabaseSync): Baza {
 export async function postgres(
   adresa: string,
   sertifikat?: string,
+  opcije: { ca?: string; max?: number } = {},
 ): Promise<Baza> {
   const url = URL.parse(adresa);
   if (!url?.hostname || !['postgres:', 'postgresql:'].includes(url.protocol))
     throw new Error('DATABASE_URL mora biti važeća Postgres adresa.');
+  const ca =
+    opcije.ca ?? (sertifikat ? readFileSync(sertifikat, 'utf8') : undefined);
   const lokalno = ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname);
   url.searchParams.delete('sslmode');
   url.searchParams.delete('sslrootcert');
@@ -80,13 +83,13 @@ export async function postgres(
   const pool = new pg.Pool({
     connectionString: url.toString(),
     ssl:
-      lokalno && !sertifikat
+      lokalno && !ca
         ? false
         : {
             rejectUnauthorized: true,
-            ...(sertifikat ? { ca: readFileSync(sertifikat, 'utf8') } : {}),
+            ca,
           },
-    max: 4,
+    max: opcije.max ?? 4,
     connectionTimeoutMillis: 8000,
   });
   pool.on('error', (error) =>

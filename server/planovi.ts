@@ -7,7 +7,7 @@ import {
   validDate,
   validatePlan,
 } from '../shared/logic.js';
-import { savePlan } from './db.js';
+import { savePlan } from './upis-plana.js';
 import { prilagodi } from './prilagodi.js';
 
 const decimal = (value: unknown) =>

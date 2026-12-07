@@ -51,3 +51,15 @@ Postojeće SQLite podatke možeš jednom da preneseš u praznu Supabase bazu. Za
 ```sh
 npx tsx --env-file=/putanja/do/supabase-admin.env scripts/prenesi-sqlite.ts data/maraton.sqlite
 ```
+
+## Objava na Netlify-u
+
+Maratontrener je dostupan na [maratontrener.netlify.app](https://maratontrener.netlify.app/). Netlify služi statički sajt, a zahteve na `/api/` obrađuje Netlify Function koja koristi postojeću Supabase bazu.
+
+U produkcijskim promenljivama projekta server koristi `DATABASE_URL` i `SUPABASE_CA_BASE64` (CA sertifikat kodiran u Base64). Funkcija koristi Node.js 24, podešen preko `AWS_LAMBDA_JS_RUNTIME`.
+
+Za objavu iz lokalnog repozitorijuma pokreni:
+
+```sh
+npx netlify-cli deploy --prod --site a34a3cf8-46d2-479f-ae26-1205d58d99b5
+```
