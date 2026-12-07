@@ -2,7 +2,8 @@
 import 'fake-indexeddb/auto';
 import { afterEach, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import Beleznica, { storedDocument } from '../src/produkt/Beleznica.js';
+import Beleznica from '../src/produkt/Beleznica.js';
+import { storedDocument } from '../src/produkt/dokument-skladiste.js';
 
 afterEach(cleanup);
 

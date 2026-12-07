@@ -4,7 +4,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, expect, test } from 'vitest';
 import { Ulaz } from '../src/produkt/Ulaz.js';
-import { storedDocument } from '../src/produkt/Beleznica.js';
+import { storedDocument } from '../src/produkt/dokument-skladiste.js';
 
 afterEach(cleanup);
 
