@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { test, expect } from '@playwright/test';
 import { addDays, today } from '../shared/logic.js';
 
-test('naslovni video se pušta u vidnom polju bez kontrola i ponavlja', async ({
+test('naslovni video se pušta u vidnom polju i ponavlja', async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -40,6 +40,28 @@ test('naslovni video se pušta u vidnom polju bez kontrola i ponavlja', async ({
   await video.scrollIntoViewIfNeeded();
   await page.waitForTimeout(100);
   expect(await video.getAttribute('data-play-requested')).toBeNull();
+});
+
+test('uz smanjeno kretanje snimak može ručno da se pusti i pauzira', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const pusti = page.getByRole('button', { name: 'Pusti snimak' });
+  const video = page.locator('video.korak-film');
+  await pusti.scrollIntoViewIfNeeded();
+  await expect(video).toHaveJSProperty('paused', true);
+
+  await pusti.click();
+  const pauziraj = page.getByRole('button', { name: 'Pauziraj snimak' });
+  await expect(pauziraj).toBeVisible();
+  await expect
+    .poll(() => video.evaluate((element) => element.currentTime))
+    .toBeGreaterThan(0.1);
+
+  await pauziraj.click();
+  await expect(video).toHaveJSProperty('paused', true);
+  await expect(pusti).toBeFocused();
 });
 
 test('mobilni meni, česta pitanja i prenos distance i vremena u kalkulator', async ({

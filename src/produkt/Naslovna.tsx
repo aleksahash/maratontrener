@@ -8,6 +8,8 @@ import {
   ClipboardCheck,
   Flag,
   Gauge,
+  Pause,
+  Play,
   Plus,
 } from 'lucide-react';
 import { RACES } from '../../shared/logic.js';
@@ -324,6 +326,8 @@ function CestaPitanja() {
 export function Naslovna({ prijavljen }: { prijavljen: boolean }) {
   const [izbor, setIzbor] = useState(0);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const rucniIzbor = useRef<boolean | null>(null);
+  const [snimakSePusta, setSnimakSePusta] = useState(false);
   const primer = demo[izbor];
   const akcija = prijavljen ? '/novi-plan' : '/prijava?mode=registracija';
 
@@ -339,7 +343,7 @@ export function Naslovna({ prijavljen }: { prijavljen: boolean }) {
       if (
         videoIsVisible &&
         document.visibilityState === 'visible' &&
-        !motionPreference.matches
+        (rucniIzbor.current ?? !motionPreference.matches)
       ) {
         if (video.paused) {
           void video.play().catch((error: unknown) => {
@@ -485,17 +489,45 @@ export function Naslovna({ prijavljen }: { prijavljen: boolean }) {
             Otvori alate <ArrowRight size={18} />
           </a>
         </div>
-        <video
-          ref={videoRef}
-          className="korak-film"
-          muted
-          loop
-          playsInline
-          preload="none"
-          poster="/trka-staza.webp"
-          src="/korak.mp4"
-          aria-label="Od plana do cilja, prikaz nedelje treninga"
-        />
+        <div className="korak-plejer">
+          <video
+            ref={videoRef}
+            className="korak-film"
+            muted
+            loop
+            playsInline
+            preload="none"
+            poster="/trka-staza.webp"
+            aria-label="Od plana do cilja, prikaz nedelje treninga"
+            onPlay={() => setSnimakSePusta(true)}
+            onPause={() => setSnimakSePusta(false)}
+            onError={() => setSnimakSePusta(false)}
+          >
+            <source src="/korak.webm" type="video/webm" />
+            <source src="/korak.mp4" type="video/mp4" />
+          </video>
+          <button
+            className="dugme-sporedno korak-komanda"
+            type="button"
+            onClick={() => {
+              const video = videoRef.current;
+              if (!video) return;
+              rucniIzbor.current = video.paused;
+              if (video.paused) {
+                void video.play().catch(() => setSnimakSePusta(false));
+              } else {
+                video.pause();
+              }
+            }}
+          >
+            {snimakSePusta ? (
+              <Pause size={16} aria-hidden="true" />
+            ) : (
+              <Play size={16} aria-hidden="true" />
+            )}
+            {snimakSePusta ? 'Pauziraj snimak' : 'Pusti snimak'}
+          </button>
+        </div>
       </section>
       <CestaPitanja />
       <section className="naslovni-zavrsetak">
