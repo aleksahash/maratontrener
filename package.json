@@ -10,7 +10,7 @@
     "start": "node dist/server/index.js",
     "test": "vitest run",
     "dev": "concurrently -k -n server,vite \"tsx watch server/index.ts\" \"vite\"",
-    "build": "vite build && tsc -p tsconfig.server.json && node -e \"require('node:fs').copyFileSync('server/schema.sql','dist/server/schema.sql')\"",
+    "build": "vite build && tsc -p tsconfig.server.json && tsx scripts/kopiraj-semu.ts",
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test"
   },

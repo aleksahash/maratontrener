@@ -11,5 +11,5 @@
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
     "types": ["node", "vite/client"]
   },
-  "include": ["server", "shared", "src", "test", "*.config.ts"]
+  "include": ["server", "shared", "src", "scripts", "test", "*.config.ts"]
 }
