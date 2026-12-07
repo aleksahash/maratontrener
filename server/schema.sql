@@ -39,3 +39,16 @@ CREATE TABLE IF NOT EXISTS sesije (
   korisnik_id INTEGER NOT NULL REFERENCES korisnici(id) ON DELETE CASCADE,
   istice INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS oporavak (
+  korisnik_id INTEGER NOT NULL REFERENCES korisnici(id) ON DELETE CASCADE,
+  datum TEXT NOT NULL,
+  san REAL NOT NULL,
+  zamor INTEGER NOT NULL,
+  osecaj INTEGER NOT NULL,
+  PRIMARY KEY(korisnik_id, datum)
+);
+CREATE TABLE IF NOT EXISTS postavke_dnevnika (
+  korisnik_id INTEGER PRIMARY KEY REFERENCES korisnici(id) ON DELETE CASCADE,
+  okrepa TEXT NOT NULL DEFAULT '{"trajanje":90,"tecnost":20,"energija":35}',
+  lista_trke TEXT NOT NULL DEFAULT '[]'
+);

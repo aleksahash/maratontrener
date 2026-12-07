@@ -7,17 +7,28 @@ import type { PlanInput } from '../shared/logic.js';
 export function openDatabase(filename: string) {
   if (filename !== ':memory:') mkdirSync(dirname(filename), { recursive: true });
   const db = new DatabaseSync(filename);
-  db.exec('PRAGMA busy_timeout = 5000;');
-  db.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'));
-  db.exec('BEGIN IMMEDIATE');
   try {
+    db.exec('PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;');
+    db.exec('BEGIN IMMEDIATE');
+    db.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'));
     if (!db.prepare('PRAGMA table_info(planovi)').all().some(column => column.name === 'km_odjednom'))
       db.exec('ALTER TABLE planovi ADD COLUMN km_odjednom REAL');
-    if (!db.prepare('PRAGMA table_info(treninzi)').all().some(column => column.name === 'ciljni_tempo'))
+    const trainingColumns = db.prepare('PRAGMA table_info(treninzi)').all();
+    if (!trainingColumns.some(column => column.name === 'ciljni_tempo'))
       db.exec('ALTER TABLE treninzi ADD COLUMN ciljni_tempo INTEGER');
+    if (!trainingColumns.some(column => column.name === 'napor'))
+      db.exec('ALTER TABLE treninzi ADD COLUMN napor INTEGER');
+    if (!trainingColumns.some(column => column.name === 'rucni_termin'))
+      db.exec('ALTER TABLE treninzi ADD COLUMN rucni_termin INTEGER NOT NULL DEFAULT 0');
+    const userColumns = db.prepare('PRAGMA table_info(korisnici)').all();
+    if (!userColumns.some(column => column.name === 'email'))
+      db.exec('ALTER TABLE korisnici ADD COLUMN email TEXT');
+    if (!userColumns.some(column => column.name === 'ime'))
+      db.exec('ALTER TABLE korisnici ADD COLUMN ime TEXT');
+    db.exec('CREATE UNIQUE INDEX IF NOT EXISTS korisnici_email ON korisnici(email)');
     db.exec('COMMIT');
   } catch (error) {
-    db.exec('ROLLBACK');
+    if (db.isTransaction) db.exec('ROLLBACK');
     db.close();
     throw error;
   }
