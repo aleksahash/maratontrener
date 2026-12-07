@@ -21,8 +21,8 @@
   font-weight: 700;
 }
 
-.mt-novi-koraci li[aria-current="step"] { border-color: #a33627; color: #a33627; }
-.mt-novi-koraci li:has(button) { border-color: #245944; color: #245944; }
+.mt-novi-koraci li[aria-current="step"] { border-color: var(--signal); color: var(--signal); }
+.mt-novi-koraci li:has(button) { border-color: var(--zelena); color: var(--zelena); }
 
 .mt-novi-koraci button, .mt-novi-koraci li > span {
   display: flex;
@@ -63,7 +63,7 @@
   padding: clamp(1rem, 3.5vw, 2.25rem);
   border: 1px solid #adbbad;
   border-radius: .85rem;
-  background: #fffdf5;
+  background: var(--belo);
 }
 
 .mt-novi-korak {
@@ -98,15 +98,15 @@
   padding: .65rem clamp(.45rem, 1.4vw, 1rem);
   border: 1px solid #8d9f94;
   border-radius: .45rem;
-  background: #f5f3e9;
+  background: var(--papir);
   font-size: clamp(.98rem, 2.3vw, 1.45rem);
   font-weight: 800;
   cursor: pointer;
 }
 
-.mt-novi-distanca:has(:hover) { border-color: #a33627; }
-.mt-novi-distanca:has(:checked) { border-color: #172621; background: #172621; color: #f5f3e9; }
-.mt-novi-distanca:has(:focus-visible) { outline: 2px solid #245944; outline-offset: 3px; }
+.mt-novi-distanca:has(:hover) { border-color: var(--signal); }
+.mt-novi-distanca:has(:checked) { border-color: #172621; background: #172621; color: var(--papir); }
+.mt-novi-distanca:has(:focus-visible) { outline: 2px solid var(--zelena); outline-offset: 3px; }
 .mt-novi-distanca svg { flex: 0 0 auto; visibility: hidden; }
 .mt-novi-distanca:has(:checked) svg { visibility: visible; }
 
@@ -122,8 +122,8 @@
 .mt-novi-datum { max-width: 22rem; }
 .mt-novi-brzo { display: flex; flex-wrap: wrap; gap: .45rem; }
 .mt-novi-brzo button.mt-rad-strelica { width: auto; font-size: .9rem; border-color: #8d9f94; }
-.mt-novi-brzo button:hover { border-color: #245944; background: #f5f3e9; }
-.mt-novi-brzo button[aria-pressed="true"] { background: #dce8db; color: #172621; border-color: #245944; font-weight: 750; }
+.mt-novi-brzo button:hover { border-color: var(--zelena); background: var(--papir); }
+.mt-novi-brzo button[aria-pressed="true"] { background: var(--bledozelena); color: #172621; border-color: var(--zelena); font-weight: 750; }
 .mt-novi-kilometri { grid-column: 1 / -1; }
 
 .mt-novi-dani {
@@ -141,13 +141,13 @@
   min-height: 4.2rem;
   border: 1px solid #8d9f94;
   border-radius: .35rem;
-  background: #f5f3e9;
+  background: var(--papir);
   cursor: pointer;
 }
 
-.mt-novi-dan:hover { border-color: #245944; }
-.mt-novi-dan:has(:checked) { border-color: #245944; background: #dce8db; }
-.mt-novi-dan input { width: 1rem; height: 1rem; margin: 0; accent-color: #245944; cursor: pointer; }
+.mt-novi-dan:hover { border-color: var(--zelena); }
+.mt-novi-dan:has(:checked) { border-color: var(--zelena); background: var(--bledozelena); }
+.mt-novi-dan input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--zelena); cursor: pointer; }
 
 .mt-novi-akcije {
   display: flex;
@@ -166,12 +166,12 @@
 .mt-novi-rezime {
   padding: clamp(1rem, 3vw, 1.65rem);
   border-radius: .85rem;
-  background: #dce8db;
+  background: var(--bledozelena);
   color: #172621;
 }
 
 .mt-novi-rezime h2 { display: flex; gap: .55rem; align-items: center; font-size: clamp(1.4rem, 2.6vw, 1.85rem); }
-.mt-novi-rezime h2 svg { flex: 0 0 auto; color: #a33627; }
+.mt-novi-rezime h2 svg { flex: 0 0 auto; color: var(--signal); }
 .mt-novi-rezime dl { margin: 1rem 0 0; }
 .mt-novi-rezime dl div, .mt-novi-podaci div {
   display: flex;

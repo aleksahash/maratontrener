@@ -25,9 +25,9 @@
 .vr-trenutno dl { display: flex; flex-wrap: wrap; gap: 15px 28px; border-top: 1px solid #7e9a8b; padding-top: 15px; }
 .vr-trenutno dt { display: flex; align-items: center; gap: 5px; color: #dce8db; font-size: .82rem; }
 .vr-trenutno dd { margin-top: 3px; font-weight: 750; }
-.vr-savet { display: flex; flex-direction: column; align-items: start; gap: 11px; background: #dce8db; }
-.vr-savet.oprez { background: #f1e7d7; }
-.vr-savet.unutra { background: #f1ddd1; }
+.vr-savet { display: flex; flex-direction: column; align-items: start; gap: 11px; background: var(--bledozelena); }
+.vr-savet.oprez { background: var(--povrsina-opreza); }
+.vr-savet.unutra { background: var(--povrsina-nevremena); }
 .vr-savet-ikona { display: grid; place-items: center; width: 44px; height: 44px; background: #245944; color: #fffdf6; border-radius: 10px; }
 .vr-savet.unutra .vr-savet-ikona { background: #a33627; }
 .vr-savet h2 { font: 400 clamp(1.6rem, 2.4vw, 2.35rem)/1.1 var(--font-naslov); letter-spacing: -.025em; }
@@ -37,12 +37,12 @@
 .vr-plan-veza span { font-weight: 750; }
 .vr-plan-veza a { display: inline-flex; gap: 6px; align-items: center; color: #245944; font-weight: 750; text-underline-offset: 3px; }
 .vr-savet small { margin-top: auto; color: #41594c; }
-.vr-dani, .vr-sati, .vr-detalji { min-width: 0; padding: clamp(18px, 2.4vw, 28px); border: 1px solid var(--linija); border-radius: 16px; background: #fffdf6; }
+.vr-dani, .vr-sati, .vr-detalji { min-width: 0; padding: clamp(18px, 2.4vw, 28px); border: 1px solid var(--linija); border-radius: 16px; background: var(--belo); }
 .vr-dani h2, .vr-sati h2, .vr-detalji h2 { font: 400 clamp(1.25rem, 2vw, 1.7rem)/1.15 var(--font-naslov); }
 .vr-dani-pomeranje { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(135px, 1fr); gap: 7px; overflow-x: auto; margin-top: 19px; padding-bottom: 5px; }
-.vr-dani-pomeranje button { display: grid; gap: 5px; align-content: start; min-height: 128px; padding: 13px; border: 1px solid #cbd6ca; border-radius: 9px; background: #f1f3ea; color: #172621; text-align: left; cursor: pointer; }
-.vr-dani-pomeranje button:hover { background: #dce8db; }
-.vr-dani-pomeranje button[aria-pressed="true"] { background: #245944; color: #fffdf6; border-color: #245944; }
+.vr-dani-pomeranje button { display: grid; gap: 5px; align-content: start; min-height: 128px; padding: 13px; border: 1px solid var(--linija); border-radius: 9px; background: var(--povrsina-polja); color: var(--mastilo); text-align: left; cursor: pointer; }
+.vr-dani-pomeranje button:hover { background: var(--bledozelena); }
+.vr-dani-pomeranje button[aria-pressed="true"] { background: var(--zelena); color: var(--tekst-na-akcentu); border-color: var(--zelena); }
 .vr-dani-pomeranje strong { font-size: 1.3rem; }
 .vr-dani-pomeranje small { font-size: .8rem; }
 .vr-dani-pomeranje em { margin-top: auto; font-size: .75rem; font-style: normal; font-weight: 700; }
@@ -52,11 +52,11 @@
 .vr-sati-pomeranje:focus-visible { outline-offset: -3px; }
 .vr-sati table { width: 100%; border-collapse: collapse; text-align: left; min-width: 650px; }
 .vr-sati th, .vr-sati td { padding: 11px 10px; border-bottom: 1px solid #dbe2d8; font-size: .86rem; }
-.vr-sati thead { position: sticky; top: 0; background: #fffdf6; }
+.vr-sati thead { position: sticky; top: 0; background: var(--belo); }
 .vr-sati tbody th { color: #245944; font-size: 1rem; }
-.vr-oznaka { display: inline-block; border-radius: 4px; padding: 4px 7px; background: #dce8db; color: #173f2c; font-size: .75rem; font-weight: 750; white-space: nowrap; }
-.vr-oznaka.oprez { background: #f1e7d7; color: #654518; }
-.vr-oznaka.unutra { background: #f1ddd1; color: #7f2d20; }
+.vr-oznaka { display: inline-block; border-radius: 4px; padding: 4px 7px; background: var(--bledozelena); color: #173f2c; font-size: .75rem; font-weight: 750; white-space: nowrap; }
+.vr-oznaka.oprez { background: var(--povrsina-opreza); color: #654518; }
+.vr-oznaka.unutra { background: var(--povrsina-nevremena); color: #7f2d20; }
 .vr-detalji dl { margin-top: 12px; }
 .vr-detalji dl > div { display: flex; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid #dbe2d8; }
 .vr-detalji dt { display: flex; align-items: center; gap: 7px; color: #455d51; }

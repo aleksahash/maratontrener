@@ -4,7 +4,7 @@
 .radna-traka .tema-dugme { width: 100%; justify-content: flex-start; margin-top: auto; }
 .radna-traka .nalog-precica { margin-top: 0; }
 
-:root[data-tema="tamna"] { color-scheme: dark; --papir: #101b17; --belo: #1b2b24; --mastilo: #f3f3e9; --zeleno-mastilo: #bdcfbf; --zelena: #a8d5b4; --signal: #f0a191; --bledozelena: #294132; --linija: #425b4b; }
+:root[data-tema="tamna"] { color-scheme: dark; --papir: #101b17; --belo: #1b2b24; --mastilo: #f3f3e9; --zeleno-mastilo: #bdcfbf; --zelena: #a8d5b4; --signal: #f0a191; --bledozelena: #294132; --linija: #425b4b; --povrsina-sekcije: #203127; --povrsina-polja: #24382b; --povrsina-opreza: #3e3528; --povrsina-nevremena: #432c28; --ivica-izbora: #425b4b; --tekst-na-akcentu: #102219; }
 [data-tema="tamna"] .dugme { color: #102219; }
 [data-tema="tamna"] .dugme:hover { background: #d5e8d6; }
 [data-tema="tamna"] .dugme-sporedno { color: var(--mastilo); }
@@ -19,14 +19,13 @@
 [data-tema="tamna"] .naslovni-uvod, [data-tema="tamna"] .naslovni-zavrsetak { background: #17271f; color: #f3f3e9; }
 [data-tema="tamna"] .naslovni-tekst .dugme { color: #172621; background: #dce8db; }
 [data-tema="tamna"] .naslovna-slika figcaption { background: #1b2b24; color: #f3f3e9; }
-[data-tema="tamna"] .demo-izbor, [data-tema="tamna"] .naslovne-distance, [data-tema="tamna"] .novo-podnozje { background: #203127; }
-[data-tema="tamna"] .demo-izbor button[aria-pressed="true"], [data-tema="tamna"] .trka-opcije button[aria-pressed="true"] { color: #102219; }
+[data-tema="tamna"] .demo-izbor { background: var(--povrsina-sekcije); }
+[data-tema="tamna"] .demo-izbor button[aria-pressed="true"] { color: var(--tekst-na-akcentu); }
 [data-tema="tamna"] .tok-pripreme li::before, [data-tema="tamna"] .tok-pripreme li:nth-child(2)::before { background: #294132; }
 [data-tema="tamna"] .tok-pripreme li:nth-child(2) .tok-oznaka { color: #102219; }
 [data-tema="tamna"] .film-pokreni, [data-tema="tamna"] .korak-film { background: #17271f; color: #f3f3e9; }
 [data-tema="tamna"] .naslovni-zavrsetak .dugme { color: #102219; background: #dce8db; }
-[data-tema="tamna"] .trka-opcije, [data-tema="tamna"] .distance-rad { border-color: var(--linija); }
-[data-tema="tamna"] .trka-opcije button { background: #203127; border-color: var(--linija); }
+[data-tema="tamna"] .trka-opcije button { border-color: var(--linija); }
 [data-tema="tamna"] .trka-opcije button:hover { background: #34503a; }
 [data-tema="tamna"] .trka-opcije button[aria-pressed="true"] { background: var(--zelena); }
 [data-tema="tamna"] .trka-opcije button:nth-child(-n+2) { border-bottom-color: var(--linija); }
@@ -63,28 +62,21 @@
 [data-tema="tamna"] .mt-novi-koraci li { color: var(--zeleno-mastilo); }
 [data-tema="tamna"] .mt-novi-koraci li[aria-current="step"] { color: var(--signal); border-color: var(--signal); }
 [data-tema="tamna"] .mt-novi-koraci li:has(button) { color: var(--zelena); border-color: var(--zelena); }
-[data-tema="tamna"] .mt-novi-forma { background: var(--belo); }
-[data-tema="tamna"] .mt-novi-forma .mt-novi-distanca, [data-tema="tamna"] .mt-novi-dan { background: var(--papir); }
 [data-tema="tamna"] .mt-novi-forma .mt-novi-distanca:has(:checked) { border-color: var(--zelena); background: var(--zelena); color: #102219; }
 [data-tema="tamna"] .mt-novi-brzo button:hover { border-color: var(--zelena); background: var(--bledozelena); }
 [data-tema="tamna"] .mt-novi-brzo button[aria-pressed="true"], [data-tema="tamna"] .mt-novi-dan:has(:checked), [data-tema="tamna"] .mt-novi-rezime { background: var(--bledozelena); color: var(--mastilo); }
 [data-tema="tamna"] .mt-novi-dan:has(:checked) { border-color: var(--zelena); }
 [data-tema="tamna"] .mt-novi-rezime h2 svg { color: var(--signal); }
 
-[data-tema="tamna"] .vr-savet { background: #294132; }
-[data-tema="tamna"] .vr-savet.oprez { background: #3e3528; }
-[data-tema="tamna"] .vr-savet.unutra { background: #432c28; }
+[data-tema="tamna"] .vr-savet { background: var(--bledozelena); }
 [data-tema="tamna"] .vr-savet-ikona { background: var(--zelena); color: #102219; }
 [data-tema="tamna"] .vr-savet.unutra .vr-savet-ikona { background: var(--signal); color: #35170f; }
 [data-tema="tamna"] .vr-plan-veza a, [data-tema="tamna"] .vr-izvor a, [data-tema="tamna"] .vr-sati tbody th { color: var(--zelena); }
 [data-tema="tamna"] .vr-savet small, [data-tema="tamna"] .vr-detalji dt, [data-tema="tamna"] .vr-detalji > p, [data-tema="tamna"] .vr-izvor { color: var(--zeleno-mastilo); }
-[data-tema="tamna"] .vr-dani, [data-tema="tamna"] .vr-sati, [data-tema="tamna"] .vr-detalji, [data-tema="tamna"] .vr-sati thead { background: var(--belo); }
-[data-tema="tamna"] .vr-dani-pomeranje button { background: #24382b; border-color: var(--linija); color: var(--mastilo); }
 [data-tema="tamna"] .vr-dani-pomeranje button:hover { background: var(--bledozelena); }
-[data-tema="tamna"] .vr-dani-pomeranje button[aria-pressed="true"] { background: var(--zelena); border-color: var(--zelena); color: #102219; }
 [data-tema="tamna"] .vr-oznaka { background: #294132; color: #cce9d3; }
-[data-tema="tamna"] .vr-oznaka.oprez { background: #3e3528; color: #f5d7a4; }
-[data-tema="tamna"] .vr-oznaka.unutra { background: #432c28; color: #f5b7a9; }
+[data-tema="tamna"] .vr-oznaka.oprez { color: #f5d7a4; }
+[data-tema="tamna"] .vr-oznaka.unutra { color: #f5b7a9; }
 
 
 @media (max-width: 800px) {
