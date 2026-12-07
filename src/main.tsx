@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Activity, ArrowRight, ArrowUpRight, CalendarRange, FileText, Gauge, House, ListChecks, Plus, UserRound } from 'lucide-react';
+import { Activity, ArrowRight, ArrowUpRight, CalendarRange, CloudSun, FileText, Gauge, House, ListChecks, Plus, UserRound } from 'lucide-react';
 import { api, message } from './api.js';
 import { Naslovna } from './produkt/Naslovna.js';
 import { Ulaz, type Profil } from './produkt/Ulaz.js';
@@ -14,11 +14,13 @@ const Raspored = lazy(() => import('./produkt/Raspored.js').then(modul => ({ def
 const NoviPlan = lazy(() => import('./produkt/NoviPlan.js').then(modul => ({ default: modul.NoviPlan })));
 const Alati = lazy(() => import('./produkt/Alati.js').then(modul => ({ default: modul.Alati })));
 const Beleznica = lazy(() => import('./produkt/Beleznica.js'));
+const Vreme = lazy(() => import('./produkt/Vreme.js').then(modul => ({ default: modul.Vreme })));
 
 const radne = [
   ['/dashboard', 'Pregled', House],
   ['/moj-plan', 'Plan treninga', CalendarRange],
   ['/dnevnik', 'Dnevnik', ListChecks],
+  ['/vreme', 'Vreme za trčanje', CloudSun],
   ['/tempo', 'Alati', Gauge],
   ['/dokumenti', 'Dokumenti', FileText],
 ] as const;
@@ -100,7 +102,7 @@ function Podnozje({ prijavljen }: { prijavljen: boolean }) {
   return <footer className="javno-podnozje novo-podnozje">
     <div className="omotac">
       <div><Znak /><p>Planiranje trke, evidencija treninga i alati za trkače.</p></div>
-      <nav aria-label="Dno stranice"><div><p>Priprema</p><a href="/#distance">Distance</a><a href="/#koraci">Kako radi</a><a href="/#pitanja">Česta pitanja</a></div>
+      <nav aria-label="Dno stranice"><div><p>Priprema</p><a href="/#distance">Rastojanja</a><a href="/#koraci">Kako radi</a><a href="/#pitanja">Česta pitanja</a></div>
         <div><p>Aplikacija</p><a href="/tempo">Alati za trkače</a><a href={prijavljen ? '/dashboard' : '/prijava'}>Moj nalog</a></div>
       </nav>
     </div>
@@ -108,6 +110,7 @@ function Podnozje({ prijavljen }: { prijavljen: boolean }) {
 }
 
 function App() {
+  const radnaNavigacija = useRef<HTMLElement>(null);
   const [stanje, setStanje] = useState<{ profil: Profil | null; greska: string; ucitavanje: boolean }>({
     profil: null, greska: '', ucitavanje: true,
   });
@@ -130,6 +133,12 @@ function App() {
 
   const prijavljen = Boolean(stanje.profil?.korisnicko_ime);
   const radniDeo = zasticena || (putanja === '/tempo' && prijavljen);
+  useEffect(() => {
+    const navigacija = radnaNavigacija.current;
+    if (!radniDeo || !navigacija || window.innerWidth > 800) return;
+    const aktivna = navigacija.querySelector<HTMLElement>('[aria-current="page"]');
+    if (aktivna) navigacija.scrollLeft = aktivna.offsetLeft - navigacija.offsetLeft - (navigacija.clientWidth - aktivna.clientWidth) / 2;
+  }, [radniDeo]);
   let sadrzaj: ReactNode;
   if (zasticena && !prijavljen) {
     sadrzaj = stanje.greska ? <div role="alert" className="prazno"><p>{stanje.greska}</p>
@@ -143,6 +152,7 @@ function App() {
       case '/moj-plan': sadrzaj = <Raspored />; break;
       case '/novi-plan': sadrzaj = <NoviPlan />; break;
       case '/dnevnik': sadrzaj = <Dnevnik />; break;
+      case '/vreme': sadrzaj = <Vreme />; break;
       case '/tempo': sadrzaj = stanje.ucitavanje
         ? <p role="status">Učitavamo trkačke alate…</p>
         : <Alati prijavljen={prijavljen} />; break;
@@ -158,7 +168,7 @@ function App() {
   return <><a className="preskoci" href="#sadrzaj">Pređi na sadržaj</a>
     {radniDeo ? <div className="radni-okvir">
       <aside className="radna-traka"><Znak />
-        <nav aria-label="Glavna navigacija">{radne.map(([url, naziv, Ikona]) =>
+        <nav ref={radnaNavigacija} aria-label="Glavna navigacija">{radne.map(([url, naziv, Ikona]) =>
           <a key={url} href={url} aria-current={url === putanja ? 'page' : undefined}><Ikona size={20} aria-hidden="true" />{naziv}</a>)}
         </nav>
         <a className="dugme novi-precica" href="/novi-plan"><Plus size={19} /> Novi plan</a>

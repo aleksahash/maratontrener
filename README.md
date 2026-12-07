@@ -28,8 +28,11 @@ Express poslužuje interfejs i API na istoj adresi. Podešavanja su `HOST`, `POR
 - **Pregled** prikazuje današnji trening, naredne termine, ciljnu trku, kilometražu i opterećenje.
 - **Plan treninga** prikazuje nedelju ili mesec. Evidentiraj rezultat i napor, označi propušten trening, pomeri budući termin ili prilagodi cilj i raspored.
 - **Dnevnik** prikazuje istoriju, subjektivni oporavak, promene opterećenja i ličnu listu za trku.
+- **Vreme za trčanje** prikazuje trenutne uslove i prognozu po satima i danima za izabrano mesto. Preporuka uzima u obzir kišu, temperaturu, vetar, UV i planirani trening. Uslovi i preporuke su informativni; plan se nikad ne menja automatski.
 - **Alati** izračunavaju tempo, međuvremena i raspored okrepe. Prijavljeni korisnik može da sačuva intervale okrepe.
-- **Dokumenti** lokalno prikazuju Markdown i DOCX. Izabran dokument možeš sačuvati u pregledaču.
+- **Dokumenti** lokalno prikazuju Markdown, DOCX i PDF do 20 MB. Izabran dokument možeš sačuvati u pregledaču.
+
+Prognozu i pretragu mesta obezbeđuje [Open-Meteo](https://open-meteo.com/). Njihov besplatan pristup važi za nekomercijalnu upotrebu; za komercijalnu upotrebu proveri [uslove servisa](https://open-meteo.com/en/terms). Aplikacija ne prikazuje zvanična meteorološka upozorenja.
 
 ## Provere
 

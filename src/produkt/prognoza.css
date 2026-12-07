@@ -38,3 +38,4 @@
   text-underline-offset: .2em;
 }
 .mt-prognoza button { border: 0; padding: .35rem 0; background: transparent; font: inherit; cursor: pointer; }
+.mt-prognoza-veze { display: flex; gap: 4px 16px; flex-wrap: wrap; }

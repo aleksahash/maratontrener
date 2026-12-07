@@ -181,7 +181,7 @@ function PlanPregled({ plan, danas }: { plan: Plan; danas: string }) {
           <span><small>{datum(t.datum, { weekday: 'short', ...oznakaDana })}</small><b>{t.tip}</b></span>
           <strong>{km(t.plan_km)} km</strong><ChevronRight size={17} aria-hidden="true" />
         </a></li>)}</ul> : <p>Nema predstojećih treninga.</p>}
-        {naredni[0] && <Prognoza datum={naredni[0].datum} />}
+        {naredni[0] && <Prognoza datum={naredni[0].datum} tip={naredni[0].tip} />}
       </section>
     </div>
 

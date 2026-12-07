@@ -5,6 +5,7 @@ import type { Dnevnik, Oporavak, Plan, PlanSummary, Training } from '../../share
 import { addDays, DAYS, daysBetween, formatDate, RACES, today, weekday } from '../../shared/logic.js';
 import { opterecenje } from '../../shared/napredak.js';
 import { formatTime } from '../../shared/pace.js';
+import { Prognoza } from './Prognoza.js';
 import { ApiError, api, getPlan, km, listPlans, message, planUrl } from '../api.js';
 import './raspored.css';
 
@@ -222,6 +223,7 @@ function Detalji({ plan, trening, sacuvano, zatvori }: { plan: Plan; trening: Tr
     </div>
     {trening.plan_km > 0 && <p>Planirano {km(trening.plan_km)} km · {trening.trajanje} min
       {Boolean(trening.ciljni_tempo) && <> · {formatTime(trening.ciljni_tempo!, false)} min/km</>}</p>}
+    {trening.datum >= danas && trening.plan_km > 0 && <Prognoza datum={trening.datum} tip={trening.tip} />}
     {trening.plan_km > 0 && <p>Intenzitet: lagano, tempom pri kojem možeš da razgovaraš.
       {trening.tip.startsWith('Dugo') && ' Predviđeno je više vremena na nogama.'}
       {trening.tip.toLowerCase().includes('hodanje') && ' Smenjuj hodanje i lagano trčanje.'}</p>}
